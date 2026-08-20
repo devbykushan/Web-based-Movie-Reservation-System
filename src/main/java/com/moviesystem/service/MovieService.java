@@ -179,15 +179,31 @@ public class MovieService {
     }
 
     public List<Movie> getAllActiveMovies() {
-        return movieRepository.findByIsActiveTrue();
+        try {
+            return movieRepository.findByIsActiveTrue();
+        } catch (Exception e) {
+            System.out.println("⚠️ Falling back to hardcoded movies (getAllActiveMovies): " + e.getMessage());
+            return getHardcodedMovies();
+        }
     }
 
     public Optional<Movie> getMovieById(Long id) {
-        return movieRepository.findById(id);
+        try {
+            return movieRepository.findById(id);
+        } catch (Exception e) {
+            System.out.println("⚠️ Falling back to hardcoded movies (getMovieById): " + e.getMessage());
+            return getHardcodedMovies().stream().filter(m -> m.getId() != null && m.getId().equals(id)).findFirst();
+        }
     }
 
     public List<Movie> getMoviesByGenre(String genre) {
-        return movieRepository.findByGenreAndIsActiveTrue(genre);
+        try {
+            return movieRepository.findByGenreAndIsActiveTrue(genre);
+        } catch (Exception e) {
+            System.out.println("⚠️ Falling back to hardcoded movies (getMoviesByGenre): " + e.getMessage());
+            List<Movie> list = getHardcodedMovies();
+            return list.stream().filter(m -> genre == null || genre.isBlank() || genre.equalsIgnoreCase(m.getGenre())).toList();
+        }
     }
 
     public Movie saveMovie(Movie movie) {
