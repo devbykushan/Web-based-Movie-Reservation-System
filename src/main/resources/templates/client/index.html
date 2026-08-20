@@ -885,7 +885,11 @@
                         </div>
                         <div class="mb-4">
                             <label class="form-label"><i class="fas fa-lock me-2"></i>Password</label>
-                            <input type="password" class="form-control" name="password" required>
+                            <input type="password" class="form-control" name="password" required minlength="6">
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe">
+                            <label class="form-check-label" for="rememberMe">Remember me</label>
                         </div>
                         <button type="submit" class="btn btn-submit">
                             <span class="btn-text">Sign In</span>
@@ -954,6 +958,18 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Small CSS-in-JS injection for modal animations and shake effect
+        (function(){
+            const css = `
+            .modal-content.modal-animate { animation: modalFadeIn 220ms ease-out; }
+            @keyframes modalFadeIn { from { transform: translateY(-8px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+            .shake { animation: shake 360ms; }
+            @keyframes shake { 0% { transform: translateX(0) } 25% { transform: translateX(-8px) } 50% { transform: translateX(8px) } 75% { transform: translateX(-6px) } 100% { transform: translateX(0) } }
+            .fade-in { animation: fadeIn 600ms ease-out; }
+            @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+            `;
+            const style = document.createElement('style'); style.appendChild(document.createTextNode(css)); document.head.appendChild(style);
+        })();
         // Counter Animation
         function animateCounter(element) {
             const target = parseInt(element.getAttribute('data-count'));
@@ -992,6 +1008,21 @@
         });
 
         // Login Form Handler
+        const loginForm = document.getElementById('loginForm');
+        const rememberCheckbox = document.getElementById('rememberMe');
+
+        // Prefill username if saved
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                const saved = localStorage.getItem('rememberedUsername');
+                if (saved) {
+                    const input = loginForm.querySelector('input[name="username"]');
+                    input.value = saved;
+                    rememberCheckbox.checked = true;
+                }
+            } catch (e) { /* ignore storage errors */ }
+        });
+
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
@@ -1010,6 +1041,31 @@
             
             const username = formData.get('username');
             
+            // Client-side validation
+            const password = formData.get('password') || '';
+            if (!username || username.trim().length < 3) {
+                alertDiv.innerHTML = '<div class="alert alert-danger">Please enter a valid username (min 3 characters).</div>';
+                // small shake animation
+                const content = document.querySelector('#loginModal .modal-content');
+                content.classList.remove('shake');
+                void content.offsetWidth;
+                content.classList.add('shake');
+                btnText.classList.remove('d-none');
+                spinner.classList.add('d-none');
+                btn.disabled = false;
+                return;
+            }
+            if (!password || password.length < 6) {
+                alertDiv.innerHTML = '<div class="alert alert-danger">Password must be at least 6 characters.</div>';
+                const content = document.querySelector('#loginModal .modal-content');
+                content.classList.remove('shake');
+                void content.offsetWidth;
+                content.classList.add('shake');
+                btnText.classList.remove('d-none');
+                spinner.classList.add('d-none');
+                btn.disabled = false;
+                return;
+            }
             // Check for admin users
             if (username === 'laym' || username === 'usem' || username === 'finm') {
                 fetch('/admin/authenticate', {
@@ -1021,6 +1077,10 @@
                 })
                 .then(response => {
                     if (response.redirected && response.url) {
+                        try {
+                            if (rememberCheckbox.checked) localStorage.setItem('rememberedUsername', username);
+                            else localStorage.removeItem('rememberedUsername');
+                        } catch(e) {}
                         window.location.href = response.url;
                         return;
                     }
@@ -1054,6 +1114,11 @@
                 })
                 .then(response => {
                     if (response.redirected && response.url && (response.url.includes('/dashboard') || response.url.includes('/client/movies'))) {
+                        // Remember username if requested
+                        try {
+                            if (rememberCheckbox.checked) localStorage.setItem('rememberedUsername', username);
+                            else localStorage.removeItem('rememberedUsername');
+                        } catch(e) {}
                         window.location.href = response.url;
                         return;
                     }
@@ -1062,6 +1127,10 @@
                 .then(data => {
                     if (data) {
                         alertDiv.innerHTML = '<div class="alert alert-danger">Invalid username or password!</div>';
+                        // On failed login, remove saved username if user didn't check remember
+                        try {
+                            if (!rememberCheckbox.checked) localStorage.removeItem('rememberedUsername');
+                        } catch(e){}
                     }
                 })
                 .catch(error => {
@@ -1125,10 +1194,14 @@
         // Clear alerts when modals open
         document.getElementById('loginModal').addEventListener('show.bs.modal', () => {
             document.getElementById('loginAlert').innerHTML = '';
+            const content = document.querySelector('#loginModal .modal-content');
+            if (content) { content.classList.add('modal-animate'); }
         });
 
         document.getElementById('registerModal').addEventListener('show.bs.modal', () => {
             document.getElementById('registerAlert').innerHTML = '';
+            const content = document.querySelector('#registerModal .modal-content');
+            if (content) { content.classList.add('modal-animate'); }
         });
     </script>
 </body>
