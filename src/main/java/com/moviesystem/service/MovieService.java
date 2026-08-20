@@ -5,7 +5,8 @@ import com.moviesystem.repository.MovieRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import jakarta.annotation.PostConstruct;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,12 +19,16 @@ public class MovieService {
     private MovieRepository movieRepository;
 
     // Initialize hardcoded movies if database is empty
-    @PostConstruct
+    @EventListener(ApplicationReadyEvent.class)
     public void initializeMovies() {
-        if (movieRepository.count() == 0) {
-            List<Movie> movies = getHardcodedMovies();
-            movieRepository.saveAll(movies);
-            System.out.println("✅ Initialized " + movies.size() + " movies in the database");
+        try {
+            if (movieRepository.count() == 0) {
+                List<Movie> movies = getHardcodedMovies();
+                movieRepository.saveAll(movies);
+                System.out.println("✅ Initialized " + movies.size() + " movies in the database");
+            }
+        } catch (Exception e) {
+            System.out.println("⚠️ Skipping movie initialization: " + e.getMessage());
         }
     }
 
