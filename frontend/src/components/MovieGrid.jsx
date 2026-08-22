@@ -10,7 +10,7 @@ export const MovieGrid = ({
   setSelectedGenre,
   onSelectMovie
 }) => {
-  const genres = ['ALL', 'Drama', 'Crime', 'Action', 'Adventure', 'Sci-Fi', 'Biography', 'Western', 'Animation'];
+  const genres = ['ALL', 'Action', 'Sci-Fi', 'Horror', 'Mystery', 'Drama', 'Adventure', 'Animation', 'Comedy', 'Sport'];
 
   return (
     <section style={{ maxWidth: '1360px', margin: '32px auto 80px', padding: '0 16px' }}>
@@ -26,10 +26,10 @@ export const MovieGrid = ({
         <div>
           <h2 style={{ fontSize: '2rem', fontWeight: 800, color: '#ffffff', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Film color="#6366f1" size={28} />
-            IMDb Top 20 Screenings
+            2025 Acclaimed & Blockbuster Screenings
           </h2>
           <p style={{ color: '#94a3b8', fontSize: '0.95rem' }}>
-            Experience the 20 greatest movies of all time on the big screen
+            Top acclaimed critic picks, most anticipated blockbusters & sequels of 2025
           </p>
         </div>
 
@@ -133,13 +133,15 @@ export const MovieGrid = ({
                   onMouseOut={(e) => e.currentTarget.style.transform = 'scale(1)'}
                 />
 
-                {/* Rank Badge */}
+                {/* Rank / Premiere Badge */}
                 <div style={{
                   position: 'absolute',
                   top: '14px',
                   left: '14px',
-                  background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-                  boxShadow: '0 4px 12px rgba(245, 158, 11, 0.4)',
+                  background: index < 10 
+                    ? 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)' 
+                    : 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
                   padding: '4px 9px',
                   borderRadius: '6px',
                   display: 'flex',
@@ -150,7 +152,7 @@ export const MovieGrid = ({
                   fontWeight: 800,
                   letterSpacing: '0.04em'
                 }}>
-                  #{index + 1} IMDb
+                  {index < 10 ? '✨ 2025 Acclaimed' : '🚀 2025 Blockbuster'}
                 </div>
 
                 {/* Rating Badge */}
