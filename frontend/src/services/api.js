@@ -254,9 +254,8 @@ const MOCK_MOVIES = [
     cast: "Jared Leto, Greta Lee, Evan Peters, Hasan Minhaj, Jodie Turner-Smith, Jeff Bridges",
     showTimes: "10:30,13:45,17:00,20:15,22:45",
     isActive: true
-  }
-];,
-{
+  },
+  {
   id: 9,
     title: "The Lord of the Rings: The Fellowship of the Ring",
       description: "A meek Hobbit from the Shire and eight companions set out on a journey to destroy the powerful One Ring and save Middle-earth from the Dark Lord Sauron.",
