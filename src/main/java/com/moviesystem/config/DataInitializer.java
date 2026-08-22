@@ -401,8 +401,149 @@ public class DataInitializer implements CommandLineRunner {
                     "10:30,13:45,17:00,20:15,22:45"
             ));
 
+            // 💥 Top Action Movies of 2025 & 2026
+            movies2025.add(new Movie(
+                    "Avengers: Doomsday",
+                    "The Earth's Mightiest Heroes face the formidable Doctor Victor von Doom in a multiversal cataclysm.",
+                    "Action / Sci-Fi / Adventure",
+                    180,
+                    1900.0,
+                    "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=800&auto=format&fit=crop",
+                    LocalDate.of(2026, 5, 1),
+                    "PG-13 (2026 Blockbuster)",
+                    "Anthony Russo, Joe Russo",
+                    "Robert Downey Jr., Benedict Cumberbatch, Pedro Pascal, Florence Pugh, Tom Holland",
+                    "10:00,13:30,17:00,20:30,23:45"
+            ));
+
+            movies2025.add(new Movie(
+                    "The Batman: Part II",
+                    "Bruce Wayne navigates Gotham City's deep-rooted corruption and criminal underworld as a deadlier threat emerges from the shadows.",
+                    "Action / Crime / Drama",
+                    175,
+                    1850.0,
+                    "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=800&auto=format&fit=crop",
+                    LocalDate.of(2026, 10, 2),
+                    "PG-13 (2026 Blockbuster)",
+                    "Matt Reeves",
+                    "Robert Pattinson, Zoë Kravitz, Andy Serkis, Jeffrey Wright, Colin Farrell",
+                    "11:00,14:45,18:30,22:15"
+            ));
+
+            movies2025.add(new Movie(
+                    "Ballerina (From the World of John Wick)",
+                    "An assassin trained in the traditions of the Ruska Roma embarks on a brutal quest for vengeance against the killers of her family.",
+                    "Action / Thriller / Crime",
+                    132,
+                    1650.0,
+                    "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=800&auto=format&fit=crop",
+                    LocalDate.of(2025, 6, 6),
+                    "R (2025 Action)",
+                    "Len Wiseman",
+                    "Ana de Armas, Keanu Reeves, Anjelica Huston, Gabriel Byrne, Lance Reddick, Ian McShane",
+                    "10:45,14:00,17:15,20:45,23:15"
+            ));
+
+            movies2025.add(new Movie(
+                    "Captain America: Brave New World",
+                    "Sam Wilson finds himself in the middle of an international incident and must discover the motive behind a nefarious global plot.",
+                    "Action / Sci-Fi / Adventure",
+                    140,
+                    1650.0,
+                    "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=800&auto=format&fit=crop",
+                    LocalDate.of(2025, 2, 14),
+                    "PG-13 (2025 Action)",
+                    "Julius Onah",
+                    "Anthony Mackie, Harrison Ford, Danny Ramirez, Shira Haas, Giancarlo Esposito",
+                    "10:15,13:30,16:45,20:00,22:30"
+            ));
+
+            movies2025.add(new Movie(
+                    "Jurassic World Rebirth",
+                    "A covert extraction team races against time to secure genetic material from the world's three most colossal dinosaur species.",
+                    "Action / Sci-Fi / Adventure",
+                    145,
+                    1750.0,
+                    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=800&auto=format&fit=crop",
+                    LocalDate.of(2025, 7, 2),
+                    "PG-13 (2025 Action)",
+                    "Gareth Edwards",
+                    "Scarlett Johansson, Jonathan Bailey, Mahershala Ali, Rupert Friend, Manuel Garcia-Rulfo",
+                    "10:30,13:45,17:00,20:15,23:00"
+            ));
+
+            movies2025.add(new Movie(
+                    "Thunderbolts*",
+                    "An irreverent team-up featuring Marvel's least anticipated band of anti-heroes and reformed villains on high-stakes missions.",
+                    "Action / Adventure / Sci-Fi",
+                    138,
+                    1600.0,
+                    "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=800&auto=format&fit=crop",
+                    LocalDate.of(2025, 5, 2),
+                    "PG-13 (2025 Action)",
+                    "Jake Schreier",
+                    "Florence Pugh, Sebastian Stan, David Harbour, Wyatt Russell, Olga Kurylenko, Lewis Pullman",
+                    "11:15,14:30,17:45,21:00"
+            ));
+
+            movies2025.add(new Movie(
+                    "Predator: Badlands",
+                    "On a remote planet in the future, two sisters discover their severed bonds are put to the ultimate test when hunted by the galaxy's apex predator.",
+                    "Action / Sci-Fi / Thriller",
+                    128,
+                    1600.0,
+                    "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=800&auto=format&fit=crop",
+                    LocalDate.of(2025, 11, 7),
+                    "R (2025 Action)",
+                    "Dan Trachtenberg",
+                    "Elle Fanning",
+                    "12:00,15:15,18:30,21:45"
+            ));
+
+            movies2025.add(new Movie(
+                    "Mortal Kombat 2",
+                    "Earthrealm's fiercest champions unite with Johnny Cage for the ultimate martial arts tournament to defend their world from Outworld.",
+                    "Action / Fantasy / Martial Arts",
+                    130,
+                    1550.0,
+                    "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?q=80&w=800&auto=format&fit=crop",
+                    LocalDate.of(2025, 10, 24),
+                    "R (2025 Action)",
+                    "Simon McQuoid",
+                    "Karl Urban, Lewis Tan, Jessica McNamee, Hiroyuki Sanada, Joe Taslim, Tati Gabrielle",
+                    "11:30,14:45,18:00,21:30"
+            ));
+
+            movies2025.add(new Movie(
+                    "Nobody 2",
+                    "Hutch Mansell returns to unleash his lethal, long-dormant skills when dangerous international syndicates threaten his family.",
+                    "Action / Crime / Thriller",
+                    120,
+                    1500.0,
+                    "https://images.unsplash.com/photo-1574267432553-4b4628081c31?q=80&w=800&auto=format&fit=crop",
+                    LocalDate.of(2025, 8, 15),
+                    "R (2025 Action)",
+                    "Timo Tjahjanto",
+                    "Bob Odenkirk, Connie Nielsen, Christopher Lloyd, Sharon Stone",
+                    "10:15,13:15,16:30,19:45,22:15"
+            ));
+
+            movies2025.add(new Movie(
+                    "Karate Kid: Legends",
+                    "Li Fong, a martial arts prodigy, moves from Beijing to New York and trains under the dual mentorship of Daniel LaRusso and Mr. Han.",
+                    "Action / Drama / Martial Arts",
+                    126,
+                    1450.0,
+                    "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=800&auto=format&fit=crop",
+                    LocalDate.of(2025, 5, 30),
+                    "PG-13 (2025 Action)",
+                    "Jonathan Entwistle",
+                    "Jackie Chan, Ralph Macchio, Ben Wang, Joshua Jackson, Ming-Na Wen",
+                    "10:00,12:45,15:30,18:15,21:00"
+            ));
+
             movieRepository.saveAll(movies2025);
-            System.out.println("✅ DataInitializer: 2025 Acclaimed & Blockbuster Movies initialized.");
+            System.out.println("✅ DataInitializer: 2025/2026 Acclaimed, Blockbuster & Action Movies initialized.");
         }
     }
 
