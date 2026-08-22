@@ -34,7 +34,7 @@ public class Movie {
     @Column(length = 500)
     private String director;
 
-    @Column(length = 500)
+    @Column(name = "movie_cast", length = 500)
     private String cast;
 
     // Show times stored as comma-separated values

@@ -6,14 +6,7 @@ import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "theater_seats", indexes = {
-    @Index(name = "idx_theater_seat_number", columnList = "seatNumber"),
-    @Index(name = "idx_theater_seat_section", columnList = "seatSection"),
-    @Index(name = "idx_theater_seat_status", columnList = "seatStatus"),
-    @Index(name = "idx_theater_seat_position", columnList = "`row_number`, `column_number`"),
-    @Index(name = "idx_theater_seat_active", columnList = "isActive"),
-    @Index(name = "idx_theater_seat_deleted", columnList = "isDeleted")
-})
+@Table(name = "theater_seats")
 public class TheaterSeat {
 
     @Id
@@ -46,12 +39,12 @@ public class TheaterSeat {
     @NotNull(message = "Seat status is required")
     private SeatStatus seatStatus = SeatStatus.AVAILABLE;
 
-    @Column(name = "`row_number`", nullable = false)
+    @Column(name = "row_number", nullable = false)
     @NotNull(message = "Row number is required")
     @Min(value = 1, message = "Row number must be at least 1")
     private Integer rowNumber;
 
-    @Column(name = "`column_number`", nullable = false)
+    @Column(name = "column_number", nullable = false)
     @NotNull(message = "Column number is required")
     @Min(value = 1, message = "Column number must be at least 1")
     private Integer columnNumber;

@@ -38,10 +38,26 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        initUsers();
-        initTheatersAndSeats();
-        initMovies();
-        initCoupons();
+        try {
+            initUsers();
+        } catch (Exception e) {
+            System.out.println("⚠️ DataInitializer users note: " + e.getMessage());
+        }
+        try {
+            initTheatersAndSeats();
+        } catch (Exception e) {
+            System.out.println("⚠️ DataInitializer theaters note: " + e.getMessage());
+        }
+        try {
+            initMovies();
+        } catch (Exception e) {
+            System.out.println("⚠️ DataInitializer movies note: " + e.getMessage());
+        }
+        try {
+            initCoupons();
+        } catch (Exception e) {
+            System.out.println("⚠️ DataInitializer coupons note: " + e.getMessage());
+        }
     }
 
     private void initUsers() {

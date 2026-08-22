@@ -18,19 +18,7 @@ public class MovieService {
     @Autowired
     private MovieRepository movieRepository;
 
-    // Initialize hardcoded movies if database is empty
-    @EventListener(ApplicationReadyEvent.class)
-    public void initializeMovies() {
-        try {
-            if (movieRepository.count() == 0) {
-                List<Movie> movies = getHardcodedMovies();
-                movieRepository.saveAll(movies);
-                System.out.println("✅ Initialized " + movies.size() + " movies in the database");
-            }
-        } catch (Exception e) {
-            System.out.println("⚠️ Skipping movie initialization: " + e.getMessage());
-        }
-    }
+    // Movies are initialized by DataInitializer component
 
     private List<Movie> getHardcodedMovies() {
         List<Movie> movies = new ArrayList<>();
