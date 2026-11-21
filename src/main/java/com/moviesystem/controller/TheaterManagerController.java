@@ -4,7 +4,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -14,6 +16,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import com.moviesystem.model.Movie;
+import com.moviesystem.service.MovieService;
 import com.moviesystem.service.TheaterService;
 import com.moviesystem.service.TheaterSeatService;
 import com.moviesystem.model.Theater;
@@ -32,6 +36,9 @@ public class TheaterManagerController {
 
     @Autowired
     private TheaterSeatService theaterSeatService;
+
+    @Autowired
+    private MovieService movieService;
 
     // Check if user is theater manager
     private boolean isTheaterManager(HttpSession session) {
@@ -441,5 +448,141 @@ public class TheaterManagerController {
         }
 
         return "redirect:/admin/theater-manager/theater/" + theaterId + "/seats";
+    }
+
+    // ==================== MOVIE MANAGEMENT ENDPOINTS ====================
+
+    @GetMapping("/movies")
+    public String showMovies(HttpSession session, Model model) {
+        if (!isTheaterManager(session)) {
+            return "redirect:/admin/login";
+        }
+        List<Movie> movies = movieService.getAllMovies();
+        long activeCount = movies.stream().filter(m -> Boolean.TRUE.equals(m.getIsActive())).count();
+        model.addAttribute("movies", movies);
+        model.addAttribute("totalMovies", movies.size());
+        model.addAttribute("activeMovies", activeCount);
+        model.addAttribute("inactiveMovies", movies.size() - activeCount);
+        return "admin/theater-manager/movies";
+    }
+
+    @GetMapping("/create-movie")
+    public String showCreateMovieForm(HttpSession session, Model model) {
+        if (!isTheaterManager(session)) {
+            return "redirect:/admin/login";
+        }
+        if (!model.containsAttribute("movie")) {
+            model.addAttribute("movie", new Movie());
+        }
+        return "admin/theater-manager/create-movie";
+    }
+
+    @PostMapping("/create-movie")
+    public String createMovie(@ModelAttribute Movie movie,
+                             HttpSession session,
+                             RedirectAttributes redirectAttributes) {
+        if (!isTheaterManager(session)) {
+            return "redirect:/admin/login";
+        }
+        try {
+            if (movie.getIsActive() == null) {
+                movie.setIsActive(true);
+            }
+            movieService.saveMovie(movie);
+            redirectAttributes.addFlashAttribute("successMessage", "Movie '" + movie.getTitle() + "' created successfully!");
+            return "redirect:/admin/theater-manager/movies";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error creating movie: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("movie", movie);
+            return "redirect:/admin/theater-manager/create-movie";
+        }
+    }
+
+    @GetMapping("/edit-movie/{id}")
+    public String showEditMovieForm(@PathVariable Long id,
+                                   HttpSession session,
+                                   Model model,
+                                   RedirectAttributes redirectAttributes) {
+        if (!isTheaterManager(session)) {
+            return "redirect:/admin/login";
+        }
+        Optional<Movie> movieOpt = movieService.getMovieById(id);
+        if (movieOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Movie not found!");
+            return "redirect:/admin/theater-manager/movies";
+        }
+        model.addAttribute("movie", movieOpt.get());
+        return "admin/theater-manager/edit-movie";
+    }
+
+    @PostMapping("/edit-movie/{id}")
+    public String updateMovie(@PathVariable Long id,
+                             @ModelAttribute Movie movie,
+                             HttpSession session,
+                             RedirectAttributes redirectAttributes) {
+        if (!isTheaterManager(session)) {
+            return "redirect:/admin/login";
+        }
+        try {
+            Optional<Movie> existingOpt = movieService.getMovieById(id);
+            if (existingOpt.isEmpty()) {
+                redirectAttributes.addFlashAttribute("errorMessage", "Movie not found!");
+                return "redirect:/admin/theater-manager/movies";
+            }
+            Movie existing = existingOpt.get();
+            existing.setTitle(movie.getTitle());
+            existing.setDescription(movie.getDescription());
+            existing.setGenre(movie.getGenre());
+            existing.setDuration(movie.getDuration());
+            existing.setBasePrice(movie.getBasePrice());
+            existing.setPosterUrl(movie.getPosterUrl());
+            existing.setReleaseDate(movie.getReleaseDate());
+            existing.setRating(movie.getRating());
+            existing.setDirector(movie.getDirector());
+            existing.setCast(movie.getCast());
+            existing.setShowTimes(movie.getShowTimes());
+            if (movie.getIsActive() != null) {
+                existing.setIsActive(movie.getIsActive());
+            }
+
+            movieService.saveMovie(existing);
+            redirectAttributes.addFlashAttribute("successMessage", "Movie '" + existing.getTitle() + "' updated successfully!");
+            return "redirect:/admin/theater-manager/movies";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error updating movie: " + e.getMessage());
+            return "redirect:/admin/theater-manager/edit-movie/" + id;
+        }
+    }
+
+    @PostMapping("/movie/{id}/toggle-status")
+    public String toggleMovieStatus(@PathVariable Long id,
+                                   HttpSession session,
+                                   RedirectAttributes redirectAttributes) {
+        if (!isTheaterManager(session)) {
+            return "redirect:/admin/login";
+        }
+        try {
+            movieService.toggleMovieStatus(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Movie status toggled successfully!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error updating movie status: " + e.getMessage());
+        }
+        return "redirect:/admin/theater-manager/movies";
+    }
+
+    @PostMapping("/movie/{id}/delete")
+    public String deleteMovie(@PathVariable Long id,
+                             HttpSession session,
+                             RedirectAttributes redirectAttributes) {
+        if (!isTheaterManager(session)) {
+            return "redirect:/admin/login";
+        }
+        try {
+            movieService.deleteMovie(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Movie deleted successfully!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Error deleting movie: " + e.getMessage());
+        }
+        return "redirect:/admin/theater-manager/movies";
     }
 }

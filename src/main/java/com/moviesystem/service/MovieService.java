@@ -5,8 +5,7 @@ import com.moviesystem.repository.MovieRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
+import jakarta.annotation.PostConstruct;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,16 +18,12 @@ public class MovieService {
     private MovieRepository movieRepository;
 
     // Initialize hardcoded movies if database is empty
-    @EventListener(ApplicationReadyEvent.class)
+    @PostConstruct
     public void initializeMovies() {
-        try {
-            if (movieRepository.count() == 0) {
-                List<Movie> movies = getHardcodedMovies();
-                movieRepository.saveAll(movies);
-                System.out.println("✅ Initialized " + movies.size() + " movies in the database");
-            }
-        } catch (Exception e) {
-            System.out.println("⚠️ Skipping movie initialization: " + e.getMessage());
+        if (movieRepository.count() == 0) {
+            List<Movie> movies = getHardcodedMovies();
+            movieRepository.saveAll(movies);
+            System.out.println("✅ Initialized " + movies.size() + " movies in the database");
         }
     }
 
@@ -175,38 +170,51 @@ public class MovieService {
             "10:30 AM,2:00 PM,5:30 PM,9:00 PM"
         ));
 
+        movies.add(new Movie(
+            "Squid Game",
+            "Hundreds of cash-strapped contestants accept an invitation to compete in children's games for a tempting prize, but the stakes are deadly.",
+            "Thriller",
+            60,
+            14.99,
+            "https://image.tmdb.org/t/p/w500/uu4TgyyW259aOZHN0Ew4TEfjnUG.jpg",
+            LocalDate.of(2021, 9, 17),
+            "TV-MA",
+            "Hwang Dong-hyuk",
+            "Lee Jung-jae, Park Hae-soo, Wi Ha-joon, Jung Ho-yeon",
+            "10:00 AM,1:00 PM,4:00 PM,7:00 PM,10:00 PM"
+        ));
+
         return movies;
     }
 
+    public List<Movie> getAllMovies() {
+        return movieRepository.findAll();
+    }
+
     public List<Movie> getAllActiveMovies() {
-        try {
-            return movieRepository.findByIsActiveTrue();
-        } catch (Exception e) {
-            System.out.println("⚠️ Falling back to hardcoded movies (getAllActiveMovies): " + e.getMessage());
-            return getHardcodedMovies();
-        }
+        return movieRepository.findByIsActiveTrue();
     }
 
     public Optional<Movie> getMovieById(Long id) {
-        try {
-            return movieRepository.findById(id);
-        } catch (Exception e) {
-            System.out.println("⚠️ Falling back to hardcoded movies (getMovieById): " + e.getMessage());
-            return getHardcodedMovies().stream().filter(m -> m.getId() != null && m.getId().equals(id)).findFirst();
-        }
+        return movieRepository.findById(id);
     }
 
     public List<Movie> getMoviesByGenre(String genre) {
-        try {
-            return movieRepository.findByGenreAndIsActiveTrue(genre);
-        } catch (Exception e) {
-            System.out.println("⚠️ Falling back to hardcoded movies (getMoviesByGenre): " + e.getMessage());
-            List<Movie> list = getHardcodedMovies();
-            return list.stream().filter(m -> genre == null || genre.isBlank() || genre.equalsIgnoreCase(m.getGenre())).toList();
-        }
+        return movieRepository.findByGenreAndIsActiveTrue(genre);
     }
 
     public Movie saveMovie(Movie movie) {
         return movieRepository.save(movie);
+    }
+
+    public void deleteMovie(Long id) {
+        movieRepository.deleteById(id);
+    }
+
+    public void toggleMovieStatus(Long id) {
+        movieRepository.findById(id).ifPresent(movie -> {
+            movie.setIsActive(!Boolean.TRUE.equals(movie.getIsActive()));
+            movieRepository.save(movie);
+        });
     }
 }
