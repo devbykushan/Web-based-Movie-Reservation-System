@@ -1,88 +1,68 @@
-# CineVista - Online Movie Reservation System
+<div align="center">
 
-A web-based cinema ticket booking and theater management platform built using Spring Boot, Thymeleaf, and MySQL.
+# 🎬 CineVista - Cinema & Movie Ticket Reservation System
 
----
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.0-brightgreen.svg?logo=springboot)](https://spring.io/projects/spring-boot)
+[![Java](https://img.shields.io/badge/Java-17%20%7C%2021%20%7C%2025-orange.svg?logo=openjdk)](https://www.oracle.com/java/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-blue.svg?logo=mysql)](https://www.mysql.com/)
+[![Thymeleaf](https://img.shields.io/badge/Frontend-Thymeleaf%20%2B%20Bootstrap%205-005F0E.svg?logo=thymeleaf)](https://www.thymeleaf.org/)
+[![License](https://img.shields.io/badge/License-MIT-purple.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/Build-Passing-success.svg)]()
 
-## Features
-
-### Client
-- **Movie Catalog:** Browse current movies with genre filtering and synopsis.
-- **Seat Reservation:** Interactive theater seating layout with Regular and VIP tiers.
-- **Discounts & Coupons:** Apply promo codes for instant discounts.
-- **E-Tickets:** Digital booking confirmation with generated QR code.
-- **User Dashboard:** View booking history and account details.
-
-### Administration
-- **Theater & Seat Management:** Create theaters and generate custom seat layouts.
-- **Movie Management:** Add, edit, activate/deactivate, and delete movies.
-- **User Management:** View registered users and monitor account activity.
-- **Marketing & Coupons:** Create and manage promotional discount coupons.
+<p align="center">
+  <b>A comprehensive, enterprise-grade web-based cinema reservation and theater management platform.</b><br>
+  Built with Spring Boot 3, Thymeleaf, Spring Security, Hibernate ORM, and MySQL.
+</p>
 
 ---
 
-## Tech Stack
+</div>
 
-- **Backend:** Java 17+, Spring Boot 3.2, Spring Data JPA, Spring Security
-- **Frontend:** Thymeleaf, Bootstrap 5, JavaScript
-- **Database:** MySQL 8.0+
-- **Build Tool:** Maven
+## 🌟 Overview
 
----
+**CineVista** is a full-featured online cinema booking management system designed for both moviegoers and cinema administrators. It provides an intuitive client booking journey—from discovering latest releases and picking custom showtimes to selecting seats on a live theater floor grid, redeeming promotional discount vouchers, simulated payment processing, and receiving a cryptographically verifiable **QR Code e-ticket**.
 
-## Project Structure
-
-```text
-CineVista/
-├── backend/            # Java source code (Controllers, Services, Models, Repositories)
-├── frontend/           # Thymeleaf templates (Client and Admin views)
-├── database/           # MySQL database schema and SQL scripts
-├── docs/               # Documentation & SQL Server backups
-└── pom.xml             # Maven dependencies and configuration
-```
+On the administrative end, CineVista implements a comprehensive **Role-Based Access Control (RBAC)** architecture featuring dedicated manager dashboards for theater layouts, live movie management, marketing campaigns, and customer user registries.
 
 ---
 
-## Getting Started
+## 🛠️ Tech Stack & Technologies Used
 
-### 1. Prerequisites
-- Java Development Kit (JDK 17 or higher)
-- MySQL Server (running on port 3306)
-- Apache Maven
-
-### 2. Database Setup
-Create a database in MySQL:
-```sql
-CREATE DATABASE moviesystem_db;
-```
-
-Update your database credentials in `src/main/resources/application.properties`:
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/moviesystem_db?allowPublicKeyRetrieval=true&useSSL=false
-spring.datasource.username=root
-spring.datasource.password=YOUR_PASSWORD
-```
-
-### 3. Run the Application
-```bash
-mvn spring-boot:run
-```
-
-The application will be accessible at: `http://localhost:8080`
+- **Backend Framework:** Spring Boot 3.2.0 (Java 17 / 21)
+- **Database & ORM:** MySQL 8.0+, Spring Data JPA, Hibernate 6
+- **Security:** Spring Security 6 (BCrypt Password Hashing, Session Management)
+- **Frontend & Templating:** Thymeleaf, HTML5, CSS3, JavaScript (ES6+)
+- **UI & Styling:** Bootstrap 5.3, FontAwesome 6, Google Poppins Fonts
+- **QR Code Generation:** Google ZXing (Zebra Crossing) 3.5.2
+- **Email Service:** Spring Boot Starter Mail (JavaMail API)
+- **Build Tool:** Apache Maven
 
 ---
 
-## Default Accounts
+## ✨ Key Capabilities
 
-| Role | Username | Password | Dashboard URL |
-| :--- | :--- | :--- | :--- |
-| Customer | `testuser` | `password123` | `/client/movies` |
-| Theater Manager | `laym` | `laym123` | `/admin/theater-manager` |
-| User Manager | `usem` | `usem123` | `/admin/user-manager/dashboard` |
-| Marketing Manager | `finm` | `finm123` | `/admin/marketing-manager` |
+- **Movie Discovery:** Dynamic catalog browsing, genre filtering, and synopsis previews.
+- **Interactive Seat Reservation:** Visual cinema hall floor layout with Regular, VIP, and Couple seating tiers.
+- **Promo & Discounts:** Voucher code application with percentage and fixed amount discounts.
+- **E-Tickets & QR Codes:** Instant digital booking passes with verifiable QR codes.
+- **Multi-Role Administration:**
+  - **Theater Manager:** Configure screening halls, generate seat layouts, and manage movies.
+  - **User Manager:** Customer accounts oversight and activity monitoring.
+  - **Marketing Manager:** Promotional coupon creation and campaign management.
 
 ---
 
-## License
+## 🔑 Demo Access
 
-This project is licensed under the MIT License.
+| Role | Username | Password |
+| :--- | :--- | :--- |
+| **Customer** | `testuser` | `password123` |
+| **Theater Manager** | `laym` | `laym123` |
+| **User Manager** | `usem` | `usem123` |
+| **Marketing Manager** | `finm` | `finm123` |
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**.
