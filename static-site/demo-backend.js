@@ -468,14 +468,15 @@
       return redirectResponse('/client/movies');
     }
 
-    // 2. Admin login -> route to matching Admin Portal tab
+    // 2. Admin login -> route to exact original Spring Boot admin URLs
     if (path === '/admin/authenticate' && method === 'POST') {
       const params = new URLSearchParams(init.body || '');
       const username = params.get('username') || 'laym';
       sessionStorage.setItem('username', username);
       localStorage.setItem('username', username);
-      const tab = username === 'finm' ? 'coupons' : username === 'usem' ? 'users' : 'movies';
-      return redirectResponse(`/admin/portal?tab=${tab}`);
+      if (username === 'finm') return redirectResponse('/admin/marketing-manager/dashboard');
+      if (username === 'usem') return redirectResponse('/admin/user-manager/dashboard');
+      return redirectResponse('/admin/theater-manager');
     }
 
     // 3. Register

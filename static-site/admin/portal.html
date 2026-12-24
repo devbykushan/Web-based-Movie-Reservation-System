@@ -658,8 +658,19 @@
             const roleMap = { laym: 'Theater Manager', finm: 'Marketing Manager', usem: 'User Manager' };
             document.getElementById('adminUserLabel').textContent = roleMap[user] ? `${roleMap[user]} (${user})` : user;
 
+            const path = window.location.pathname;
             const tab = new URLSearchParams(window.location.search).get('tab');
-            if (tab && ['movies', 'theaters', 'coupons', 'users', 'bookings'].includes(tab)) switchTab(tab);
+            if (tab && ['movies', 'theaters', 'coupons', 'users', 'bookings'].includes(tab)) {
+                switchTab(tab);
+            } else if (path.includes('theaters')) {
+                switchTab('theaters');
+            } else if (path.includes('marketing-manager') || path.includes('coupons')) {
+                switchTab('coupons');
+            } else if (path.includes('user-manager') || path.includes('users')) {
+                switchTab('users');
+            } else if (path.includes('theater-manager')) {
+                switchTab('movies');
+            }
             renderAll();
         });
     </script>

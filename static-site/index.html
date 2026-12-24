@@ -1223,7 +1223,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             const path = window.location.pathname.replace(/\/+$/, '');
             const params = new URLSearchParams(window.location.search);
-            if (path === '/login' || params.get('login') === 'true') {
+            if (path === '/login' || path === '/admin/login' || params.get('login') === 'true') {
                 new bootstrap.Modal(document.getElementById('loginModal')).show();
             }
         });

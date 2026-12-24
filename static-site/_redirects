@@ -1,9 +1,13 @@
 /login                          /index.html                          200
+/admin/login                    /index.html                          200
 /admin                          /admin/portal.html                   200
 /admin/portal                   /admin/portal.html                   200
 /admin/theater-manager          /admin/portal.html                   200
+/admin/theater-manager/*        /admin/portal.html                   200
 /admin/marketing-manager        /admin/portal.html                   200
+/admin/marketing-manager/*      /admin/portal.html                   200
 /admin/user-manager             /admin/portal.html                   200
+/admin/user-manager/*           /admin/portal.html                   200
 /client/movies                  /client/movies.html                  200
 /client/movies/select-seats     /client/movies/select-seats.html     200
 /client/movies/payment          /client/movies/payment.html          200

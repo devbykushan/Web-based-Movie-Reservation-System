@@ -9,6 +9,11 @@
   status = 200
 
 [[redirects]]
+  from = "/admin/login"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
   from = "/admin"
   to = "/admin/portal.html"
   status = 200
@@ -24,12 +29,27 @@
   status = 200
 
 [[redirects]]
+  from = "/admin/theater-manager/*"
+  to = "/admin/portal.html"
+  status = 200
+
+[[redirects]]
   from = "/admin/marketing-manager"
   to = "/admin/portal.html"
   status = 200
 
 [[redirects]]
+  from = "/admin/marketing-manager/*"
+  to = "/admin/portal.html"
+  status = 200
+
+[[redirects]]
   from = "/admin/user-manager"
+  to = "/admin/portal.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/user-manager/*"
   to = "/admin/portal.html"
   status = 200
 
