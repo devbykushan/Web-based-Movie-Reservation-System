@@ -1,0 +1,8 @@
+/client/movies                  /client/movies.html                  200
+/client/movies/select-seats     /client/movies/select-seats.html     200
+/client/movies/payment          /client/movies/payment.html          200
+/client/movies/booking-success  /client/movies/booking-success.html  200
+/client/bookings                /client/bookings.html                200
+/client/profile                 /client/profile.html                 200
+/client/dashboard               /client/movies.html                  200
+/admin/portal                   /admin/portal.html                   200

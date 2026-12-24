@@ -1,5 +1,7 @@
 [build]
-  publish = "static-site"
+  base = "frontend"
+  publish = "dist"
+  command = "npm run build"
 
 [[redirects]]
   from = "/client/movies"
