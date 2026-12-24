@@ -1,9 +1,37 @@
 [build]
-  base = "frontend"
-  publish = "dist"
-  command = "npm run build"
+  publish = "static-site"
 
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
+  from = "/client/movies"
+  to = "/client/movies.html"
+  status = 200
+
+[[redirects]]
+  from = "/client/movies/select-seats"
+  to = "/client/movies/select-seats.html"
+  status = 200
+
+[[redirects]]
+  from = "/client/movies/payment"
+  to = "/client/movies/payment.html"
+  status = 200
+
+[[redirects]]
+  from = "/client/movies/booking-success"
+  to = "/client/movies/booking-success.html"
+  status = 200
+
+[[redirects]]
+  from = "/client/bookings"
+  to = "/client/bookings.html"
+  status = 200
+
+[[redirects]]
+  from = "/client/profile"
+  to = "/client/profile.html"
+  status = 200
+
+[[redirects]]
+  from = "/client/dashboard"
+  to = "/client/movies.html"
   status = 200
