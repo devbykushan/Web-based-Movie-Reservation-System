@@ -478,6 +478,11 @@
                                     <i class="fas fa-user me-2"></i>My Profile
                                 </a>
                             </li>
+                            <li>
+                                <a class="dropdown-item" href="/admin/theater-manager/movies">
+                                    <i class="fas fa-user-shield me-2 text-primary"></i>Admin Dashboard
+                                </a>
+                            </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a class="dropdown-item text-danger" href="#" onclick="logout()">
@@ -510,11 +515,15 @@
         <!-- Genre Filter -->
         <div class="genre-filter">
             <button class="genre-btn active" data-genre="all">All</button>
+            <button class="genre-btn" data-genre="TV Series"><i class="fas fa-tv me-1"></i>TV Series</button>
             <button class="genre-btn" data-genre="Action">Action</button>
             <button class="genre-btn" data-genre="Sci-Fi">Sci-Fi</button>
             <button class="genre-btn" data-genre="Drama">Drama</button>
             <button class="genre-btn" data-genre="Crime">Crime</button>
             <button class="genre-btn" data-genre="Thriller">Thriller</button>
+            <button class="genre-btn" data-genre="Animation">Animation</button>
+            <button class="genre-btn" data-genre="Comedy">Comedy</button>
+            <button class="genre-btn" data-genre="Horror">Horror</button>
         </div>
 
         <!-- Loading State -->
@@ -690,16 +699,25 @@
             document.getElementById('noMovies').style.display = 'none';
             
             grid.innerHTML = movies.map(movie => `
-                <div class="movie-card" onclick="showMovieDetails(${movie.id})">
-                    <img src="${movie.posterUrl}" alt="${movie.title}" class="movie-poster" 
-                         onerror="this.src='https://via.placeholder.com/280x400?text=${encodeURIComponent(movie.title)}'">
+                <div class="movie-card" onclick="showMovieDetails(${movie.id})" style="position: relative;">
+                    <div style="position: relative;">
+                        <img src="${movie.posterUrl}" alt="${movie.title}" class="movie-poster" 
+                             onerror="this.src='https://via.placeholder.com/280x400?text=${encodeURIComponent(movie.title)}'">
+                        <span style="position: absolute; top: 12px; left: 12px; background: rgba(15, 23, 42, 0.85); color: #fbbf24; font-weight: 700; font-size: 0.78rem; padding: 4px 9px; border-radius: 6px; backdrop-filter: blur(4px);">
+                            <i class="fas fa-star me-1"></i>${movie.imdbRating || '8.5'} IMDb
+                        </span>
+                        ${movie.contentType === 'TV Series' ? `
+                        <span style="position: absolute; top: 12px; right: 12px; background: #2563eb; color: #fff; font-weight: 700; font-size: 0.72rem; padding: 4px 9px; border-radius: 6px;">
+                            <i class="fas fa-tv me-1"></i>TV Series
+                        </span>` : ''}
+                    </div>
                     <div class="movie-info">
                         <h3 class="movie-title">${movie.title}</h3>
                         <span class="movie-genre">${movie.genre}</span>
                         <div class="movie-meta">
                             <div class="movie-rating">
                                 <i class="fas fa-star"></i>
-                                <span>${movie.rating}</span>
+                                <span>${movie.imdbRating ? movie.imdbRating + ' • ' : ''}${movie.rating}</span>
                             </div>
                             <div class="movie-duration">
                                 <i class="fas fa-clock"></i>
@@ -802,7 +820,7 @@
                     document.getElementById('modalMovieDirector').textContent = movie.director;
                     document.getElementById('modalMovieCast').textContent = movie.cast;
                     document.getElementById('modalMovieDuration').textContent = movie.duration;
-                    document.getElementById('modalMovieRating').textContent = movie.rating;
+                    document.getElementById('modalMovieRating').textContent = (movie.imdbRating ? `★ ${movie.imdbRating} IMDb • ` : '') + (movie.rating || 'PG-13');
                     document.getElementById('modalRegularPrice').textContent = movie.regularPrice.toFixed(2);
                     document.getElementById('modalVipPrice').textContent = movie.vipPrice.toFixed(2);
                     

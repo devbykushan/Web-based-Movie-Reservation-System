@@ -88,15 +88,46 @@
         <div id="tab-movies" class="panel-card">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                 <div>
-                    <h5 class="fw-bold mb-0"><i class="fas fa-film text-primary me-2"></i>Movie Catalog Management</h5>
-                    <small class="text-muted">Theater Manager — Add, edit, or remove movies shown to customers</small>
+                    <h5 class="fw-bold mb-0"><i class="fas fa-film text-primary me-2"></i>Movies &amp; TV Series Dashboard</h5>
+                    <small class="text-muted">Dynamically add, edit, categorize, rate, or toggle titles — changes reflect live on the Client Site</small>
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="openMovieModal()"><i class="fas fa-plus me-1"></i>Add New Movie</button>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="resetCatalog()"><i class="fas fa-undo me-1"></i>Restore Default Catalog</button>
+                    <button class="btn btn-primary btn-sm" onclick="openMovieModal()"><i class="fas fa-plus me-1"></i>Add Movie / TV Series</button>
+                </div>
+            </div>
+            <!-- Admin Search & Category Filter -->
+            <div class="row g-2 mb-3">
+                <div class="col-md-5">
+                    <input type="text" id="adminMovieSearch" class="form-control form-control-sm" placeholder="Search by title, director, or cast..." oninput="renderAll()">
+                </div>
+                <div class="col-md-4">
+                    <select id="adminMovieGenreFilter" class="form-select form-select-sm" onchange="renderAll()">
+                        <option value="ALL">All Categories</option>
+                        <option value="TV Series">TV Series</option>
+                        <option value="Action">Action</option>
+                        <option value="Sci-Fi">Sci-Fi</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Crime">Crime</option>
+                        <option value="Thriller">Thriller</option>
+                        <option value="Animation">Animation</option>
+                        <option value="Comedy">Comedy</option>
+                        <option value="Horror">Horror</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select id="adminMovieTypeFilter" class="form-select form-select-sm" onchange="renderAll()">
+                        <option value="ALL">All Types (Movies &amp; Series)</option>
+                        <option value="Movie">Movies Only</option>
+                        <option value="TV Series">TV Series Only</option>
+                        <option value="Animation">Animation Only</option>
+                    </select>
+                </div>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
-                        <tr><th>Poster</th><th>Movie</th><th>Genre</th><th>Duration</th><th>Regular / VIP</th><th>Actions</th></tr>
+                        <tr><th>Poster</th><th>Title &amp; Cast</th><th>Category</th><th>IMDb Rating</th><th>Regular / VIP</th><th>Status</th><th>Actions</th></tr>
                     </thead>
                     <tbody id="moviesTableBody"></tbody>
                 </table>
@@ -174,29 +205,47 @@
 
     <!-- Add / Edit Movie Modal -->
     <div class="modal fade" id="movieModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="movieModalTitle"><i class="fas fa-plus-circle me-2"></i>Add New Movie</h5>
+                    <h5 class="modal-title" id="movieModalTitle"><i class="fas fa-plus-circle me-2"></i>Add Movie / TV Series</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <form id="movieForm" class="modal-body">
                     <input type="hidden" id="mId">
-                    <div class="mb-2"><label class="form-label small fw-semibold">Title</label><input class="form-control" id="mTitle" required></div>
-                    <div class="row g-2 mb-2">
-                        <div class="col-6"><label class="form-label small fw-semibold">Genre</label>
-                            <select class="form-select" id="mGenre"><option>Action</option><option>Sci-Fi</option><option>Drama</option><option>Crime</option><option>Thriller</option></select>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <div class="mb-2"><label class="form-label small fw-semibold">Title</label><input class="form-control" id="mTitle" placeholder="e.g. Breaking Bad / Inception" required></div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-4"><label class="form-label small fw-semibold">Type</label>
+                                    <select class="form-select" id="mContentType"><option value="Movie">Movie</option><option value="TV Series">TV Series</option><option value="Animation">Animation</option></select>
+                                </div>
+                                <div class="col-4"><label class="form-label small fw-semibold">Category / Genre</label>
+                                    <select class="form-select" id="mGenre"><option>Action</option><option>Sci-Fi</option><option>Drama</option><option>Crime</option><option>Thriller</option><option>TV Series</option><option>Animation</option><option>Comedy</option><option>Horror</option></select>
+                                </div>
+                                <div class="col-4"><label class="form-label small fw-semibold">Duration (min)</label><input type="number" class="form-control" id="mDuration" value="140" required></div>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-4"><label class="form-label small fw-semibold">IMDb Rating</label><input type="number" step="0.1" min="1" max="10" class="form-control" id="mImdbRating" value="8.8" required></div>
+                                <div class="col-4"><label class="form-label small fw-semibold">Age Rating</label><input class="form-control" id="mRating" value="PG-13" required></div>
+                                <div class="col-4"><label class="form-label small fw-semibold">Regular Price ($)</label><input type="number" step="0.01" class="form-control" id="mPrice" value="12.99" required></div>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6"><label class="form-label small fw-semibold">Director / Creator</label><input class="form-control" id="mDirector" value="Christopher Nolan" required></div>
+                                <div class="col-6"><label class="form-label small fw-semibold">Showtimes (comma-separated)</label><input class="form-control" id="mShowtimes" value="10:30,14:00,17:30,21:00" required></div>
+                            </div>
+                            <div class="mb-2"><label class="form-label small fw-semibold">Cast</label><input class="form-control" id="mCast" value="Lead Actor, Co-Star" required></div>
+                            <div class="mb-2"><label class="form-label small fw-semibold">Poster Image URL</label><input class="form-control" id="mPoster" value="https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg" oninput="document.getElementById('mPosterPreview').src=this.value" required></div>
+                            <div class="mb-2"><label class="form-label small fw-semibold">YouTube Trailer Embed URL</label><input class="form-control" id="mTrailer" value="https://www.youtube.com/embed/YoHD9XEInc0"></div>
+                            <div class="mb-2"><label class="form-label small fw-semibold">Synopsis / Description</label><textarea class="form-control" id="mDesc" rows="2" required>An epic cinematic experience now showing at CineVista.</textarea></div>
                         </div>
-                        <div class="col-6"><label class="form-label small fw-semibold">Duration (min)</label><input type="number" class="form-control" id="mDuration" value="135" required></div>
+                        <div class="col-md-4 d-flex flex-column align-items-center justify-content-start">
+                            <div class="small fw-semibold text-muted mb-2">Live Poster Preview</div>
+                            <img id="mPosterPreview" src="https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg" style="width: 100%; max-width: 210px; height: 300px; object-fit: cover; border-radius: 10px; border: 2px solid #e5e7eb; box-shadow: 0 4px 12px rgba(0,0,0,0.08);" onerror="this.src='https://via.placeholder.com/210x300?text=Poster+Preview'">
+                            <div class="small text-muted mt-2 text-center">VIP price is auto-set to +50% of Regular Price.</div>
+                        </div>
                     </div>
-                    <div class="row g-2 mb-2">
-                        <div class="col-6"><label class="form-label small fw-semibold">Regular Price ($)</label><input type="number" step="0.01" class="form-control" id="mPrice" value="12.50" required></div>
-                        <div class="col-6"><label class="form-label small fw-semibold">Rating</label><input class="form-control" id="mRating" value="PG-13" required></div>
-                    </div>
-                    <div class="mb-2"><label class="form-label small fw-semibold">Director</label><input class="form-control" id="mDirector" value="Christopher Nolan" required></div>
-                    <div class="mb-2"><label class="form-label small fw-semibold">Poster URL</label><input class="form-control" id="mPoster" value="https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=600" required></div>
-                    <div class="mb-3"><label class="form-label small fw-semibold">Description</label><textarea class="form-control" id="mDesc" rows="2" required>An epic cinematic experience now showing at CineVista.</textarea></div>
-                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Save Movie</button>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold mt-3"><i class="fas fa-save me-2"></i>Save to Live Catalog</button>
                 </form>
             </div>
         </div>
@@ -314,20 +363,38 @@
             document.getElementById('statUsers').textContent = users.length;
             document.getElementById('statRevenue').textContent = '$' + revenue.toFixed(2);
 
-            // Movies table
-            document.getElementById('moviesTableBody').innerHTML = movies.map(m => `
+            // Movies table with admin search & category filters
+            const q = (document.getElementById('adminMovieSearch')?.value || '').trim().toLowerCase();
+            const gFilter = document.getElementById('adminMovieGenreFilter')?.value || 'ALL';
+            const tFilter = document.getElementById('adminMovieTypeFilter')?.value || 'ALL';
+            const filteredMovies = movies.filter(m => {
+                const matchQ = !q || (m.title || '').toLowerCase().includes(q) || (m.director || '').toLowerCase().includes(q) || (m.cast || '').toLowerCase().includes(q);
+                const matchG = gFilter === 'ALL' || m.genre === gFilter;
+                const matchT = tFilter === 'ALL' || (m.contentType || 'Movie') === tFilter;
+                return matchQ && matchG && matchT;
+            });
+
+            document.getElementById('moviesTableBody').innerHTML = filteredMovies.map(m => `
                 <tr>
                     <td><img src="${m.posterUrl}" class="movie-thumb" onerror="this.src='https://via.placeholder.com/42x60'"></td>
-                    <td><div class="fw-semibold">${m.title}</div><small class="text-muted">${m.director || ''}</small></td>
+                    <td>
+                        <div class="fw-semibold">${m.title} ${m.contentType === 'TV Series' ? '<span class="badge bg-info text-dark ms-1">TV</span>' : ''}</div>
+                        <small class="text-muted">${m.director || ''} &bull; ${m.duration} min</small>
+                    </td>
                     <td><span class="badge bg-primary bg-opacity-10 text-primary">${m.genre}</span></td>
-                    <td>${m.duration} min</td>
+                    <td><span class="badge bg-warning text-dark"><i class="fas fa-star me-1"></i>${m.imdbRating || '8.5'}</span> <small class="text-muted">${m.rating}</small></td>
                     <td>$${Number(m.regularPrice).toFixed(2)} / <span class="text-warning fw-semibold">$${Number(m.vipPrice).toFixed(2)}</span></td>
+                    <td>
+                        <button class="btn btn-sm ${m.active !== false ? 'btn-success' : 'btn-secondary'}" onclick="toggleMovieActive(${m.id})">
+                            ${m.active !== false ? 'Showing' : 'Hidden'}
+                        </button>
+                    </td>
                     <td class="text-nowrap">
                         <button class="btn btn-outline-primary btn-sm me-1" onclick="openMovieModal(${m.id})"><i class="fas fa-edit"></i></button>
                         <button class="btn btn-outline-danger btn-sm" onclick="deleteMovie(${m.id})"><i class="fas fa-trash"></i></button>
                     </td>
                 </tr>
-            `).join('');
+            `).join('') || '<tr><td colspan="7" class="text-center text-muted py-4">No matching titles found.</td></tr>';
 
             // Theaters grid
             document.getElementById('theatersGrid').innerHTML = theaters.map(t => `
@@ -410,19 +477,26 @@
             if (id) {
                 const m = window.CINEVISTA_DEMO.getMovies().find(x => x.id === id);
                 if (!m) return;
-                document.getElementById('movieModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Edit Movie';
+                document.getElementById('movieModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Edit Movie / TV Series';
                 document.getElementById('mId').value = m.id;
                 document.getElementById('mTitle').value = m.title;
+                document.getElementById('mContentType').value = m.contentType || 'Movie';
                 document.getElementById('mGenre').value = m.genre;
                 document.getElementById('mDuration').value = m.duration;
+                document.getElementById('mImdbRating').value = m.imdbRating || '8.5';
                 document.getElementById('mPrice').value = m.regularPrice;
                 document.getElementById('mRating').value = m.rating;
                 document.getElementById('mDirector').value = m.director;
+                document.getElementById('mCast').value = m.cast || '';
+                document.getElementById('mShowtimes').value = m.showTimes || '10:30,14:00,17:30,21:00';
                 document.getElementById('mPoster').value = m.posterUrl;
+                document.getElementById('mPosterPreview').src = m.posterUrl;
+                document.getElementById('mTrailer').value = m.trailerUrl || '';
                 document.getElementById('mDesc').value = m.description;
             } else {
-                document.getElementById('movieModalTitle').innerHTML = '<i class="fas fa-plus-circle me-2"></i>Add New Movie';
+                document.getElementById('movieModalTitle').innerHTML = '<i class="fas fa-plus-circle me-2"></i>Add Movie / TV Series';
                 document.getElementById('mId').value = '';
+                document.getElementById('mPosterPreview').src = document.getElementById('mPoster').value;
             }
             new bootstrap.Modal(document.getElementById('movieModal')).show();
         }
@@ -432,22 +506,27 @@
             const movies = window.CINEVISTA_DEMO.getMovies();
             const editId = document.getElementById('mId').value;
             const price = parseFloat(document.getElementById('mPrice').value) || 12.0;
+            const showTimesStr = document.getElementById('mShowtimes').value.trim() || '10:30,14:00,17:30,21:00';
+            const showTimesList = showTimesStr.split(',').map(s => s.trim()).filter(Boolean);
             const payload = {
                 id: editId ? Number(editId) : Date.now(),
                 title: document.getElementById('mTitle').value.trim(),
+                contentType: document.getElementById('mContentType').value,
                 genre: document.getElementById('mGenre').value,
                 duration: parseInt(document.getElementById('mDuration').value) || 130,
+                imdbRating: String(document.getElementById('mImdbRating').value || '8.5'),
                 basePrice: price,
                 regularPrice: price,
                 vipPrice: Number((price * 1.5).toFixed(2)),
                 rating: document.getElementById('mRating').value.trim(),
                 director: document.getElementById('mDirector').value.trim(),
-                cast: 'Featured Cast',
+                cast: document.getElementById('mCast').value.trim() || 'Featured Cast',
                 posterUrl: document.getElementById('mPoster').value.trim(),
-                trailerUrl: 'https://www.youtube.com/embed/YoHD9XEInc0',
+                trailerUrl: document.getElementById('mTrailer').value.trim() || 'https://www.youtube.com/embed/YoHD9XEInc0',
                 description: document.getElementById('mDesc').value.trim(),
-                showTimes: '10:00,13:30,17:00,20:30',
-                showTimesList: ['10:00', '13:30', '17:00', '20:30'],
+                showTimes: showTimesList.join(','),
+                showTimesList,
+                active: true,
             };
             if (editId) {
                 const idx = movies.findIndex(m => m.id === Number(editId));
@@ -460,8 +539,22 @@
             renderAll();
         });
 
+        function toggleMovieActive(id) {
+            const movies = window.CINEVISTA_DEMO.getMovies();
+            const m = movies.find(x => x.id === id);
+            if (m) m.active = m.active === false;
+            window.CINEVISTA_DEMO.saveMovies(movies);
+            renderAll();
+        }
+
+        function resetCatalog() {
+            if (!confirm('Restore all 24 default Movies, TV Series & Animation titles?')) return;
+            window.CINEVISTA_DEMO.resetDefaultMovies();
+            renderAll();
+        }
+
         function deleteMovie(id) {
-            if (!confirm('Delete this movie?')) return;
+            if (!confirm('Delete this title?')) return;
             window.CINEVISTA_DEMO.saveMovies(window.CINEVISTA_DEMO.getMovies().filter(m => m.id !== id));
             renderAll();
         }
