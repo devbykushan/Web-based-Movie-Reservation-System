@@ -197,6 +197,7 @@
             }
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="/demo-backend.js"></script>
 </head>
 <body>
@@ -213,19 +214,42 @@
                 <label>Booking Reference</label>
                 <div class="ref-code" id="bookingRefDisplay">MB20240115123456789</div>
             </div>
+
+            <!-- Digital QR Code E-Ticket Pass -->
+            <div id="eTicketBox" style="background: #f8fafc; border: 2px dashed #2563eb; border-radius: 12px; padding: 20px; margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; text-align: left; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 200px;">
+                    <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: #2563eb; font-weight: 700; margin-bottom: 6px;">
+                        <i class="fas fa-ticket-alt me-1"></i> CineVista Digital E-Ticket
+                    </div>
+                    <h4 id="ticketMovieTitle" style="font-weight: 800; color: #1f2937; margin-bottom: 6px;">Inception</h4>
+                    <div style="font-size: 0.88rem; color: #4b5563; line-height: 1.7;">
+                        <div><i class="fas fa-building text-primary me-2"></i><span id="ticketTheater">Theater 1 - IMAX 3D</span></div>
+                        <div><i class="fas fa-calendar-alt text-primary me-2"></i><span id="ticketDateTime">Today • 19:00</span></div>
+                        <div><i class="fas fa-couch text-primary me-2"></i><span id="ticketSeats">2 Seats</span></div>
+                        <div><i class="fas fa-dollar-sign text-success me-2"></i><strong>Total Paid: $<span id="ticketPrice">0.00</span></strong></div>
+                    </div>
+                </div>
+                <div style="background: #ffffff; padding: 10px; border-radius: 10px; border: 1px solid #e5e7eb; text-align: center;">
+                    <div id="ticketQrCode" style="display: inline-block;"></div>
+                    <div style="font-size: 0.7rem; font-weight: 700; color: #2563eb; margin-top: 6px; letter-spacing: 0.05em;">SCAN AT ENTRY</div>
+                </div>
+            </div>
             
             <div class="info-box">
                 <i class="fas fa-info-circle"></i>
-                <strong>Important:</strong> Please save your booking reference. 
-                You'll need it to collect your tickets at the theater.
+                <strong>Important:</strong> Please save or print your QR E-Ticket. 
+                Present it at the theater entrance for instant check-in.
             </div>
             
             <div>
+                <button type="button" onclick="window.print()" class="btn-secondary" style="cursor: pointer;">
+                    <i class="fas fa-print me-2"></i>Print / Save E-Ticket
+                </button>
                 <a href="/client/movies" class="btn-primary">
                     <i class="fas fa-film me-2"></i>Browse More Movies
                 </a>
                 <a href="/client/bookings" class="btn-secondary">
-                    <i class="fas fa-home me-2"></i>My Bookings
+                    <i class="fas fa-ticket-alt me-2"></i>My Bookings
                 </a>
             </div>
         </div>
@@ -251,10 +275,27 @@
 
         
         const _urlParams = new URLSearchParams(window.location.search);
-        const _ref = _urlParams.get('reference');
-        if (_ref) {
-            const el = document.getElementById('bookingRefDisplay');
-            if (el) el.textContent = _ref;
+        const _ref = _urlParams.get('reference') || 'MB20251120193000';
+        const _refEl = document.getElementById('bookingRefDisplay');
+        if (_refEl) _refEl.textContent = _ref;
+
+        const _booking = window.CINEVISTA_DEMO && window.CINEVISTA_DEMO.getBookingByRef(_ref);
+        if (_booking) {
+            document.getElementById('ticketMovieTitle').textContent = _booking.movieTitle || 'Movie Ticket';
+            document.getElementById('ticketTheater').textContent = _booking.theaterName || 'Theater 1';
+            document.getElementById('ticketDateTime').textContent = `${_booking.bookingDate || 'Today'} • ${_booking.showtime || '19:00'}`;
+            document.getElementById('ticketSeats').textContent = `${_booking.totalSeats} Seat(s)${_booking.vipSeats ? ' (' + _booking.vipSeats + ' VIP)' : ''}`;
+            document.getElementById('ticketPrice').textContent = Number(_booking.totalPrice || 0).toFixed(2);
+        }
+
+        if (typeof QRCode !== 'undefined') {
+            new QRCode(document.getElementById('ticketQrCode'), {
+                text: `CINEVISTA|${_ref}|${_booking ? _booking.movieTitle : 'TICKET'}|${_booking ? _booking.showtime : ''}`,
+                width: 112,
+                height: 112,
+                colorDark: '#1e3a8a',
+                colorLight: '#ffffff',
+            });
         }
 
         window.addEventListener('load', createConfetti);

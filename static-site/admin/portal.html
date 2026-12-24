@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - CineVista</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #f9fafb; color: #1f2937; min-height: 100vh; }
+        .navbar { background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 1rem 0; }
+        .navbar-brand { font-size: 1.6rem; font-weight: 800; color: #2563eb !important; }
+        .stat-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .stat-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .panel-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .nav-pills .nav-link { color: #4b5563; font-weight: 600; border-radius: 8px; padding: 10px 18px; }
+        .nav-pills .nav-link.active { background: #2563eb; color: #ffffff; }
+    </style>
+    <script src="/demo-backend.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="/client/movies"><i class="fas fa-film me-2"></i>CineVista <span class="badge bg-primary fs-6 ms-1">Admin</span></a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/client/movies" class="btn btn-outline-primary btn-sm"><i class="fas fa-eye me-1"></i>View Client Site</a>
+                <button class="btn btn-outline-danger btn-sm" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-card d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="fas fa-film"></i></div>
+                    <div><div class="text-muted small">Active Movies</div><h4 class="mb-0 fw-bold" id="statMovies">0</h4></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="fas fa-tags"></i></div>
+                    <div><div class="text-muted small">Promo Coupons</div><h4 class="mb-0 fw-bold" id="statCoupons">0</h4></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="fas fa-ticket-alt"></i></div>
+                    <div><div class="text-muted small">Total Bookings</div><h4 class="mb-0 fw-bold" id="statBookings">0</h4></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="fas fa-users"></i></div>
+                    <div><div class="text-muted small">Registered Users</div><h4 class="mb-0 fw-bold" id="statUsers">0</h4></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Role Tabs -->
+        <ul class="nav nav-pills mb-4 gap-2" id="adminTabs">
+            <li class="nav-item"><button class="nav-link active" data-tab="movies" onclick="switchTab('movies')"><i class="fas fa-film me-2"></i>Theater Manager (Movies)</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="coupons" onclick="switchTab('coupons')"><i class="fas fa-tags me-2"></i>Marketing Manager (Coupons)</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="users" onclick="switchTab('users')"><i class="fas fa-users me-2"></i>User Manager</button></li>
+        </ul>
+
+        <!-- Movies Tab -->
+        <div id="tab-movies" class="panel-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="fw-bold mb-0"><i class="fas fa-film text-primary me-2"></i>Manage Movie Catalog</h5>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addMovieModal"><i class="fas fa-plus me-1"></i>Add New Movie</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr><th>Movie</th><th>Genre</th><th>Duration</th><th>Regular / VIP</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="moviesTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Coupons Tab -->
+        <div id="tab-coupons" class="panel-card d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="fw-bold mb-0"><i class="fas fa-tags text-success me-2"></i>Promotional Discount Coupons</h5>
+                <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addCouponModal"><i class="fas fa-plus me-1"></i>Create Coupon</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr><th>Code</th><th>Discount Type</th><th>Value</th><th>Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="couponsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="tab-users" class="panel-card d-none">
+            <h5 class="fw-bold mb-3"><i class="fas fa-users text-info me-2"></i>User Accounts & Roles</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr><th>Full Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Role</th></tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Movie Modal -->
+    <div class="modal fade" id="addMovieModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title"><i class="fas fa-plus-circle me-2"></i>Add New Movie</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addMovieForm" class="modal-body">
+                    <div class="mb-2"><label class="form-label small fw-semibold">Title</label><input class="form-control" id="mTitle" required></div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><label class="form-label small fw-semibold">Genre</label>
+                            <select class="form-select" id="mGenre"><option>Action</option><option>Sci-Fi</option><option>Drama</option><option>Crime</option><option>Thriller</option></select>
+                        </div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Duration (min)</label><input type="number" class="form-control" id="mDuration" value="135" required></div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><label class="form-label small fw-semibold">Regular Price ($)</label><input type="number" step="0.01" class="form-control" id="mPrice" value="12.50" required></div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Rating</label><input class="form-control" id="mRating" value="PG-13" required></div>
+                    </div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">Director</label><input class="form-control" id="mDirector" value="Christopher Nolan" required></div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">Poster URL</label><input class="form-control" id="mPoster" value="https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=600" required></div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">Description</label><textarea class="form-control" id="mDesc" rows="2" required>An epic cinematic experience now showing at CineVista.</textarea></div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Save Movie</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Coupon Modal -->
+    <div class="modal fade" id="addCouponModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fas fa-tag me-2"></i>Create Promo Coupon</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addCouponForm" class="modal-body">
+                    <div class="mb-2"><label class="form-label small fw-semibold">Coupon Code</label><input class="form-control text-uppercase" id="cCode" placeholder="e.g. MOVIE25" required></div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><label class="form-label small fw-semibold">Type</label>
+                            <select class="form-select" id="cType"><option value="PERCENT">Percentage (%)</option><option value="FIXED">Fixed Amount ($)</option></select>
+                        </div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Value</label><input type="number" class="form-control" id="cValue" value="15" required></div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 fw-semibold">Create Coupon</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('#adminTabs .nav-link').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            ['movies', 'coupons', 'users'].forEach(t => document.getElementById('tab-' + t).classList.toggle('d-none', t !== tab));
+        }
+
+        function renderAll() {
+            const movies = window.CINEVISTA_DEMO.getMovies();
+            const coupons = window.CINEVISTA_DEMO.getCoupons();
+            const users = window.CINEVISTA_DEMO.getUsers();
+            const bookings = window.CINEVISTA_DEMO.getBookings();
+
+            document.getElementById('statMovies').textContent = movies.length;
+            document.getElementById('statCoupons').textContent = coupons.length;
+            document.getElementById('statBookings').textContent = bookings.length;
+            document.getElementById('statUsers').textContent = users.length;
+
+            document.getElementById('moviesTableBody').innerHTML = movies.map(m => `
+                <tr>
+                    <td class="fw-semibold">${m.title}</td>
+                    <td><span class="badge bg-primary bg-opacity-10 text-primary">${m.genre}</span></td>
+                    <td>${m.duration} min</td>
+                    <td>$${Number(m.regularPrice).toFixed(2)} / $${Number(m.vipPrice).toFixed(2)}</td>
+                    <td><button class="btn btn-outline-danger btn-sm" onclick="deleteMovie(${m.id})"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('couponsTableBody').innerHTML = coupons.map(c => `
+                <tr>
+                    <td><code class="fw-bold fs-6">${c.code}</code></td>
+                    <td>${c.type === 'PERCENT' ? 'Percentage' : 'Fixed Amount'}</td>
+                    <td>${c.type === 'PERCENT' ? c.value + '%' : '$' + c.value}</td>
+                    <td><span class="badge ${c.active !== false ? 'bg-success' : 'bg-secondary'}">${c.active !== false ? 'Active' : 'Disabled'}</span></td>
+                    <td><button class="btn btn-outline-danger btn-sm" onclick="deleteCoupon('${c.code}')"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('usersTableBody').innerHTML = users.map(u => `
+                <tr>
+                    <td class="fw-semibold">${u.fullName}</td>
+                    <td>${u.username}</td>
+                    <td>${u.email}</td>
+                    <td>${u.phoneNumber}</td>
+                    <td><span class="badge bg-info text-dark">${u.role}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteMovie(id) {
+            if (!confirm('Delete this movie?')) return;
+            const list = window.CINEVISTA_DEMO.getMovies().filter(m => m.id !== id);
+            window.CINEVISTA_DEMO.saveMovies(list);
+            renderAll();
+        }
+
+        function deleteCoupon(code) {
+            if (!confirm('Delete coupon ' + code + '?')) return;
+            const list = window.CINEVISTA_DEMO.getCoupons().filter(c => c.code !== code);
+            window.CINEVISTA_DEMO.saveCoupons(list);
+            renderAll();
+        }
+
+        document.getElementById('addMovieForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const movies = window.CINEVISTA_DEMO.getMovies();
+            const price = parseFloat(document.getElementById('mPrice').value) || 12.0;
+            movies.unshift({
+                id: Date.now(),
+                title: document.getElementById('mTitle').value.trim(),
+                genre: document.getElementById('mGenre').value,
+                duration: parseInt(document.getElementById('mDuration').value) || 130,
+                basePrice: price,
+                regularPrice: price,
+                vipPrice: Number((price * 1.5).toFixed(2)),
+                rating: document.getElementById('mRating').value.trim(),
+                director: document.getElementById('mDirector').value.trim(),
+                cast: 'Featured Cast',
+                posterUrl: document.getElementById('mPoster').value.trim(),
+                trailerUrl: 'https://www.youtube.com/embed/YoHD9XEInc0',
+                description: document.getElementById('mDesc').value.trim(),
+                showTimes: '10:00,13:30,17:00,20:30',
+                showTimesList: ['10:00', '13:30', '17:00', '20:30'],
+            });
+            window.CINEVISTA_DEMO.saveMovies(movies);
+            bootstrap.Modal.getInstance(document.getElementById('addMovieModal')).hide();
+            this.reset();
+            renderAll();
+        });
+
+        document.getElementById('addCouponForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const coupons = window.CINEVISTA_DEMO.getCoupons();
+            const code = document.getElementById('cCode').value.trim().toUpperCase();
+            const type = document.getElementById('cType').value;
+            const value = parseFloat(document.getElementById('cValue').value) || 10;
+            coupons.unshift({
+                code,
+                type,
+                value,
+                label: type === 'PERCENT' ? `${value}% Off` : `$${value} Off`,
+                active: true,
+            });
+            window.CINEVISTA_DEMO.saveCoupons(coupons);
+            bootstrap.Modal.getInstance(document.getElementById('addCouponModal')).hide();
+            this.reset();
+            renderAll();
+        });
+
+        function logout() {
+            sessionStorage.clear();
+            window.location.replace('/');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const tab = new URLSearchParams(window.location.search).get('tab');
+            if (tab && ['movies', 'coupons', 'users'].includes(tab)) switchTab(tab);
+            renderAll();
+        });
+    </script>
+</body>
+</html>

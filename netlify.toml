@@ -35,3 +35,8 @@
   from = "/client/dashboard"
   to = "/client/movies.html"
   status = 200
+
+[[redirects]]
+  from = "/admin/portal"
+  to = "/admin/portal.html"
+  status = 200

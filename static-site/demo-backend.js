@@ -4,11 +4,13 @@
   const STORAGE_KEYS = {
     USER: 'cinevista_demo_user',
     USERS: 'cinevista_demo_users',
+    MOVIES: 'cinevista_demo_movies',
+    COUPONS: 'cinevista_demo_coupons',
     BOOKINGS: 'cinevista_demo_bookings',
     OCCUPIED: 'cinevista_demo_occupied_seats',
   };
 
-  const MOVIES = [
+  const DEFAULT_MOVIES = [
     {
       id: 1,
       title: 'Inception',
@@ -19,6 +21,7 @@
       regularPrice: 12.99,
       vipPrice: 19.49,
       posterUrl: 'https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg',
+      trailerUrl: 'https://www.youtube.com/embed/YoHD9XEInc0',
       releaseDate: '2010-07-16',
       rating: 'PG-13',
       director: 'Christopher Nolan',
@@ -36,6 +39,7 @@
       regularPrice: 11.99,
       vipPrice: 17.99,
       posterUrl: 'https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
+      trailerUrl: 'https://www.youtube.com/embed/EXeTwQWrcwY',
       releaseDate: '2008-07-18',
       rating: 'PG-13',
       director: 'Christopher Nolan',
@@ -53,6 +57,7 @@
       regularPrice: 13.99,
       vipPrice: 20.99,
       posterUrl: 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
+      trailerUrl: 'https://www.youtube.com/embed/zSWdZVtXT7E',
       releaseDate: '2014-11-07',
       rating: 'PG-13',
       director: 'Christopher Nolan',
@@ -70,6 +75,7 @@
       regularPrice: 10.99,
       vipPrice: 16.49,
       posterUrl: 'https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg',
+      trailerUrl: 'https://www.youtube.com/embed/6hB3S9bIaco',
       releaseDate: '1994-09-23',
       rating: 'R',
       director: 'Frank Darabont',
@@ -87,6 +93,7 @@
       regularPrice: 11.49,
       vipPrice: 17.24,
       posterUrl: 'https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg',
+      trailerUrl: 'https://www.youtube.com/embed/s7EdQ4FqbhY',
       releaseDate: '1994-10-14',
       rating: 'R',
       director: 'Quentin Tarantino',
@@ -104,6 +111,7 @@
       regularPrice: 14.99,
       vipPrice: 22.49,
       posterUrl: 'https://image.tmdb.org/t/p/w500/jRXYjXNq0Cs2TcJjLkki24MLp7u.jpg',
+      trailerUrl: 'https://www.youtube.com/embed/5PSNL1qE6VY',
       releaseDate: '2009-12-18',
       rating: 'PG-13',
       director: 'James Cameron',
@@ -121,6 +129,7 @@
       regularPrice: 12.49,
       vipPrice: 18.74,
       posterUrl: 'https://image.tmdb.org/t/p/w500/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg',
+      trailerUrl: 'https://www.youtube.com/embed/eOrNdBpGMv8',
       releaseDate: '2012-05-04',
       rating: 'PG-13',
       director: 'Joss Whedon',
@@ -138,6 +147,7 @@
       regularPrice: 11.99,
       vipPrice: 17.99,
       posterUrl: 'https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg',
+      trailerUrl: 'https://www.youtube.com/embed/zAGVQLHvwOY',
       releaseDate: '2019-10-04',
       rating: 'R',
       director: 'Todd Phillips',
@@ -155,6 +165,7 @@
       regularPrice: 10.99,
       vipPrice: 16.49,
       posterUrl: 'https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg',
+      trailerUrl: 'https://www.youtube.com/embed/5xH0HfJHsaY',
       releaseDate: '2019-05-30',
       rating: 'R',
       director: 'Bong Joon Ho',
@@ -172,6 +183,7 @@
       regularPrice: 13.49,
       vipPrice: 20.24,
       posterUrl: 'https://image.tmdb.org/t/p/w500/d5NXSklXo0qyIYkgV94XAgMIckC.jpg',
+      trailerUrl: 'https://www.youtube.com/embed/8g18jFHCLXk',
       releaseDate: '2021-10-22',
       rating: 'PG-13',
       director: 'Denis Villeneuve',
@@ -181,17 +193,63 @@
     },
   ];
 
+  const DEFAULT_COUPONS = [
+    { code: 'SAVE10', type: 'PERCENT', value: 10, label: '10% Off', active: true },
+    { code: 'CINE20', type: 'PERCENT', value: 20, label: '20% Off', active: true },
+    { code: 'WELCOME5', type: 'FIXED', value: 5, label: '$5 Off', active: true },
+  ];
+
+  const DEFAULT_USERS = [
+    { id: 1, fullName: 'Kushan Dewmina', username: 'testuser', email: 'testuser@cinevista.com', phoneNumber: '+94 77 123 4567', role: 'CUSTOMER' },
+    { id: 2, fullName: 'Theater Manager', username: 'laym', email: 'theater@cinevista.com', phoneNumber: '+94 77 234 5678', role: 'THEATER_MANAGER' },
+    { id: 3, fullName: 'Marketing Manager', username: 'finm', email: 'marketing@cinevista.com', phoneNumber: '+94 77 345 6789', role: 'MARKETING_MANAGER' },
+    { id: 4, fullName: 'User Manager', username: 'usem', email: 'users@cinevista.com', phoneNumber: '+94 77 456 7890', role: 'USER_MANAGER' },
+  ];
+
+  function getMovies() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.MOVIES));
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch (_) {}
+    localStorage.setItem(STORAGE_KEYS.MOVIES, JSON.stringify(DEFAULT_MOVIES));
+    return DEFAULT_MOVIES;
+  }
+
+  function saveMovies(list) {
+    localStorage.setItem(STORAGE_KEYS.MOVIES, JSON.stringify(list));
+  }
+
+  function getCoupons() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.COUPONS));
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch (_) {}
+    localStorage.setItem(STORAGE_KEYS.COUPONS, JSON.stringify(DEFAULT_COUPONS));
+    return DEFAULT_COUPONS;
+  }
+
+  function saveCoupons(list) {
+    localStorage.setItem(STORAGE_KEYS.COUPONS, JSON.stringify(list));
+  }
+
+  function getUsers() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS));
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch (_) {}
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(DEFAULT_USERS));
+    return DEFAULT_USERS;
+  }
+
+  function saveUsers(list) {
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(list));
+  }
+
   const THEATERS = [
     { id: 1, theaterName: 'Theater 1 - IMAX 3D', totalSeats: 100 },
     { id: 2, theaterName: 'Theater 2 - Dolby Atmos', totalSeats: 100 },
     { id: 3, theaterName: 'Theater 3 - VIP Lounge', totalSeats: 100 },
   ];
-
-  const COUPONS = {
-    SAVE10: { type: 'PERCENT', value: 10, label: '10% Off' },
-    CINE20: { type: 'PERCENT', value: 20, label: '20% Off' },
-    WELCOME5: { type: 'FIXED', value: 5, label: '$5 Off' },
-  };
 
   function getDefaultUser() {
     return {
@@ -343,10 +401,19 @@
     };
   }
 
-  // Expose helper for select-seats.html & booking-success.html hydration
+  // Expose helper for select-seats.html, booking-success.html, bookings.html & admin portal
   window.CINEVISTA_DEMO = {
-    getMovies: () => MOVIES,
-    getMovieById: (id) => MOVIES.find((m) => m.id === Number(id)) || MOVIES[0],
+    getMovies,
+    saveMovies,
+    getMovieById: (id) => getMovies().find((m) => m.id === Number(id)) || getMovies()[0],
+    getTheaters: () => THEATERS,
+    getCoupons,
+    saveCoupons,
+    getUsers,
+    saveUsers,
+    getBookings,
+    saveBookings,
+    getBookingByRef: (ref) => getBookings().find((b) => b.bookingReference === ref) || null,
   };
 
   const originalFetch = window.fetch.bind(window);
@@ -381,13 +448,14 @@
       return redirectResponse('/client/movies');
     }
 
-    // 2. Admin login -> redirect to movies in static demo
+    // 2. Admin login -> route to matching Admin Portal tab
     if (path === '/admin/authenticate' && method === 'POST') {
       const params = new URLSearchParams(init.body || '');
-      const username = params.get('username') || 'admin';
+      const username = params.get('username') || 'laym';
       sessionStorage.setItem('username', username);
       localStorage.setItem('username', username);
-      return redirectResponse('/client/movies');
+      const tab = username === 'finm' ? 'coupons' : username === 'usem' ? 'users' : 'movies';
+      return redirectResponse(`/admin/portal?tab=${tab}`);
     }
 
     // 3. Register
@@ -416,13 +484,13 @@
 
     // 5. Get all movies
     if (path === '/client/movies/api/all' && method === 'GET') {
-      return jsonResponse(MOVIES);
+      return jsonResponse(getMovies());
     }
 
     // 6. Get movie by ID
     const movieMatch = path.match(/^\/client\/movies\/api\/(\d+)$/);
     if (movieMatch && method === 'GET') {
-      const movie = MOVIES.find((m) => m.id === Number(movieMatch[1]));
+      const movie = getMovies().find((m) => m.id === Number(movieMatch[1]));
       return movie ? jsonResponse(movie) : jsonResponse({ error: 'Not found' }, 404);
     }
 
@@ -445,7 +513,8 @@
     // 9. Create booking
     if (path === '/client/movies/api/bookings' && method === 'POST') {
       const body = JSON.parse(init.body || '{}');
-      const movie = MOVIES.find((m) => m.id === Number(body.movieId)) || MOVIES[0];
+      const movies = getMovies();
+      const movie = movies.find((m) => m.id === Number(body.movieId)) || movies[0];
       const theater = THEATERS.find((t) => t.id === Number(body.theaterId)) || THEATERS[0];
       const seatIds = Array.isArray(body.seatIds) ? body.seatIds : [];
       const baseOffset = theater.id * 1000;
@@ -561,11 +630,12 @@
       const booking = bookings.find((b) => b.paymentId === paymentId);
 
       if (!booking) return jsonResponse({ success: false, message: 'Booking not found' });
-      const coupon = COUPONS[code];
+      const coupon = getCoupons().find((c) => c.code.toUpperCase() === code && c.active !== false);
       if (!coupon) {
+        const availableCodes = getCoupons().filter((c) => c.active !== false).map((c) => c.code).join(', ');
         return jsonResponse({
           success: false,
-          message: 'Invalid coupon. Try SAVE10, CINE20, or WELCOME5',
+          message: `Invalid coupon. Try: ${availableCodes}`,
         });
       }
 
