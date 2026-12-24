@@ -112,7 +112,7 @@ export const MovieGrid = ({
           gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
           gap: '24px'
         }}>
-          {movies.map((movie) => (
+          {movies.map((movie, index) => (
             <div
               key={movie.id}
               className="glass-card"

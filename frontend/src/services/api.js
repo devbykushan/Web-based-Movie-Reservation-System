@@ -1,5 +1,10 @@
 // API Client for CineVista Full-Stack Movie Reservation System
-const API_BASE_URL = 'http://localhost:8080/api';
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? 'http://localhost:8080/api'
+    : '');
 
 // Realistic fallback data matching 2025 Acclaimed Films & Blockbusters
 const MOCK_MOVIES = [
@@ -446,6 +451,9 @@ const generateMockSeats = (theaterId) => {
 
 // Generic fetch wrapper with fallback
 async function request(endpoint, options = {}) {
+  if (!API_BASE_URL) {
+    throw new Error('Running in static demo mode');
+  }
   try {
     const res = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,

@@ -8,8 +8,6 @@ export const MovieDetailsModal = ({
   onProceedToSeats,
   onWatchTrailer
 }) => {
-  if (!movie) return null;
-
   // Generate next 5 days
   const today = new Date();
   const dateOptions = Array.from({ length: 5 }).map((_, idx) => {
@@ -24,8 +22,10 @@ export const MovieDetailsModal = ({
 
   const [selectedDate, setSelectedDate] = useState(dateOptions[0].iso);
   const [selectedTheater, setSelectedTheater] = useState(theaters[0]?.id || 1);
-  const showtimeList = movie.showTimes ? movie.showTimes.split(',').map(s => s.trim()) : ['10:00', '13:30', '17:00', '20:30'];
+  const showtimeList = movie?.showTimes ? movie.showTimes.split(',').map(s => s.trim()) : ['10:00', '13:30', '17:00', '20:30'];
   const [selectedShowtime, setSelectedShowtime] = useState(showtimeList[0]);
+
+  if (!movie) return null;
 
   const handleContinue = () => {
     const theaterObj = theaters.find(t => t.id === Number(selectedTheater)) || theaters[0];

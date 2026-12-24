@@ -3,9 +3,8 @@ import { X, CheckCircle, QrCode, Download, Printer, Film, MapPin, Calendar, Cloc
 import confetti from 'canvas-confetti';
 
 export const TicketPassModal = ({ ticket, onClose, onBookMore }) => {
-  if (!ticket) return null;
-
   useEffect(() => {
+    if (!ticket) return;
     // Confetti celebration burst
     try {
       confetti({
@@ -17,7 +16,9 @@ export const TicketPassModal = ({ ticket, onClose, onBookMore }) => {
     } catch {
       // Ignored if confetti not loaded
     }
-  }, []);
+  }, [ticket]);
+
+  if (!ticket) return null;
 
   const handlePrint = () => {
     window.print();
