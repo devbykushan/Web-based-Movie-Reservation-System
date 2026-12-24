@@ -11,20 +11,30 @@
         body { font-family: 'Poppins', sans-serif; background: #f9fafb; color: #1f2937; min-height: 100vh; }
         .navbar { background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 1rem 0; }
         .navbar-brand { font-size: 1.6rem; font-weight: 800; color: #2563eb !important; }
-        .stat-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
-        .stat-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .stat-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .stat-icon { width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
         .panel-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .nav-pills .nav-link { color: #4b5563; font-weight: 600; border-radius: 8px; padding: 10px 18px; }
+        .nav-pills .nav-link { color: #4b5563; font-weight: 600; border-radius: 8px; padding: 9px 16px; font-size: 0.9rem; }
         .nav-pills .nav-link.active { background: #2563eb; color: #ffffff; }
+        .mini-seat { width: 22px; height: 22px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 700; margin: 2px; }
+        .mini-seat.vip { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+        .mini-seat.regular { background: #dbeafe; border: 1px solid #2563eb; color: #1e40af; }
+        .mini-seat.occupied { background: #e5e7eb; border: 1px solid #9ca3af; color: #6b7280; }
+        .movie-thumb { width: 42px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #e5e7eb; }
     </style>
     <script src="/demo-backend.js"></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="/client/movies"><i class="fas fa-film me-2"></i>CineVista <span class="badge bg-primary fs-6 ms-1">Admin</span></a>
-            <div class="d-flex align-items-center gap-3">
-                <a href="/client/movies" class="btn btn-outline-primary btn-sm"><i class="fas fa-eye me-1"></i>View Client Site</a>
+            <a class="navbar-brand" href="/admin/portal">
+                <i class="fas fa-film me-2"></i>CineVista <span class="badge bg-primary fs-6 ms-1">Admin Portal</span>
+            </a>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge bg-light text-dark border px-3 py-2" id="adminRoleBadge">
+                    <i class="fas fa-user-shield text-primary me-1"></i><span id="adminUserLabel">Admin</span>
+                </span>
+                <a href="/client/movies" class="btn btn-outline-primary btn-sm"><i class="fas fa-eye me-1"></i>Client View</a>
                 <button class="btn btn-outline-danger btn-sm" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
             </div>
         </div>
@@ -33,94 +43,145 @@
     <div class="container py-4">
         <!-- Stats Row -->
         <div class="row g-3 mb-4">
-            <div class="col-md-3 col-6">
+            <div class="col-lg col-md-4 col-6">
                 <div class="stat-card d-flex align-items-center gap-3">
                     <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="fas fa-film"></i></div>
-                    <div><div class="text-muted small">Active Movies</div><h4 class="mb-0 fw-bold" id="statMovies">0</h4></div>
+                    <div><div class="text-muted small">Movies</div><h4 class="mb-0 fw-bold" id="statMovies">0</h4></div>
                 </div>
             </div>
-            <div class="col-md-3 col-6">
+            <div class="col-lg col-md-4 col-6">
+                <div class="stat-card d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-secondary bg-opacity-10 text-secondary"><i class="fas fa-building"></i></div>
+                    <div><div class="text-muted small">Theaters</div><h4 class="mb-0 fw-bold" id="statTheaters">0</h4></div>
+                </div>
+            </div>
+            <div class="col-lg col-md-4 col-6">
                 <div class="stat-card d-flex align-items-center gap-3">
                     <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="fas fa-tags"></i></div>
-                    <div><div class="text-muted small">Promo Coupons</div><h4 class="mb-0 fw-bold" id="statCoupons">0</h4></div>
+                    <div><div class="text-muted small">Coupons</div><h4 class="mb-0 fw-bold" id="statCoupons">0</h4></div>
                 </div>
             </div>
-            <div class="col-md-3 col-6">
-                <div class="stat-card d-flex align-items-center gap-3">
-                    <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="fas fa-ticket-alt"></i></div>
-                    <div><div class="text-muted small">Total Bookings</div><h4 class="mb-0 fw-bold" id="statBookings">0</h4></div>
-                </div>
-            </div>
-            <div class="col-md-3 col-6">
+            <div class="col-lg col-md-6 col-6">
                 <div class="stat-card d-flex align-items-center gap-3">
                     <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="fas fa-users"></i></div>
-                    <div><div class="text-muted small">Registered Users</div><h4 class="mb-0 fw-bold" id="statUsers">0</h4></div>
+                    <div><div class="text-muted small">Users</div><h4 class="mb-0 fw-bold" id="statUsers">0</h4></div>
+                </div>
+            </div>
+            <div class="col-lg col-md-6 col-12">
+                <div class="stat-card d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="fas fa-dollar-sign"></i></div>
+                    <div><div class="text-muted small">Confirmed Revenue</div><h4 class="mb-0 fw-bold text-success" id="statRevenue">$0.00</h4></div>
                 </div>
             </div>
         </div>
 
         <!-- Role Tabs -->
-        <ul class="nav nav-pills mb-4 gap-2" id="adminTabs">
-            <li class="nav-item"><button class="nav-link active" data-tab="movies" onclick="switchTab('movies')"><i class="fas fa-film me-2"></i>Theater Manager (Movies)</button></li>
-            <li class="nav-item"><button class="nav-link" data-tab="coupons" onclick="switchTab('coupons')"><i class="fas fa-tags me-2"></i>Marketing Manager (Coupons)</button></li>
-            <li class="nav-item"><button class="nav-link" data-tab="users" onclick="switchTab('users')"><i class="fas fa-users me-2"></i>User Manager</button></li>
+        <ul class="nav nav-pills mb-4 gap-2 flex-wrap" id="adminTabs">
+            <li class="nav-item"><button class="nav-link active" data-tab="movies" onclick="switchTab('movies')"><i class="fas fa-film me-2"></i>Movies</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="theaters" onclick="switchTab('theaters')"><i class="fas fa-couch me-2"></i>Theaters &amp; Seats</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="coupons" onclick="switchTab('coupons')"><i class="fas fa-tags me-2"></i>Promo Coupons</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="users" onclick="switchTab('users')"><i class="fas fa-users me-2"></i>Users</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="bookings" onclick="switchTab('bookings')"><i class="fas fa-ticket-alt me-2"></i>All Bookings</button></li>
         </ul>
 
-        <!-- Movies Tab -->
+        <!-- 1. Movies Tab (Theater Manager) -->
         <div id="tab-movies" class="panel-card">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                <h5 class="fw-bold mb-0"><i class="fas fa-film text-primary me-2"></i>Manage Movie Catalog</h5>
-                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addMovieModal"><i class="fas fa-plus me-1"></i>Add New Movie</button>
+                <div>
+                    <h5 class="fw-bold mb-0"><i class="fas fa-film text-primary me-2"></i>Movie Catalog Management</h5>
+                    <small class="text-muted">Theater Manager — Add, edit, or remove movies shown to customers</small>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="openMovieModal()"><i class="fas fa-plus me-1"></i>Add New Movie</button>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
-                        <tr><th>Movie</th><th>Genre</th><th>Duration</th><th>Regular / VIP</th><th>Action</th></tr>
+                        <tr><th>Poster</th><th>Movie</th><th>Genre</th><th>Duration</th><th>Regular / VIP</th><th>Actions</th></tr>
                     </thead>
                     <tbody id="moviesTableBody"></tbody>
                 </table>
             </div>
         </div>
 
-        <!-- Coupons Tab -->
+        <!-- 2. Theaters & Seat Layouts Tab (Theater Manager) -->
+        <div id="tab-theaters" class="panel-card d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <h5 class="fw-bold mb-0"><i class="fas fa-building text-primary me-2"></i>Theaters &amp; Seat Layout Generator</h5>
+                    <small class="text-muted">Theater Manager — Create screening halls, configure VIP/Regular rows, and inspect seat maps</small>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="openTheaterModal()"><i class="fas fa-plus me-1"></i>Add Theater Hall</button>
+            </div>
+            <div class="row g-3" id="theatersGrid"></div>
+        </div>
+
+        <!-- 3. Coupons Tab (Marketing Manager) -->
         <div id="tab-coupons" class="panel-card d-none">
             <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                <h5 class="fw-bold mb-0"><i class="fas fa-tags text-success me-2"></i>Promotional Discount Coupons</h5>
-                <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#addCouponModal"><i class="fas fa-plus me-1"></i>Create Coupon</button>
+                <div>
+                    <h5 class="fw-bold mb-0"><i class="fas fa-tags text-success me-2"></i>Promotional Discount Coupons</h5>
+                    <small class="text-muted">Marketing Manager — Manage active voucher codes redeemable at checkout</small>
+                </div>
+                <button class="btn btn-success btn-sm" onclick="openCouponModal()"><i class="fas fa-plus me-1"></i>Create Coupon</button>
             </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
-                        <tr><th>Code</th><th>Discount Type</th><th>Value</th><th>Status</th><th>Action</th></tr>
+                        <tr><th>Code</th><th>Discount Type</th><th>Value</th><th>Status</th><th>Actions</th></tr>
                     </thead>
                     <tbody id="couponsTableBody"></tbody>
                 </table>
             </div>
         </div>
 
-        <!-- Users Tab -->
+        <!-- 4. Users Tab (User Manager) -->
         <div id="tab-users" class="panel-card d-none">
-            <h5 class="fw-bold mb-3"><i class="fas fa-users text-info me-2"></i>User Accounts & Roles</h5>
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <h5 class="fw-bold mb-0"><i class="fas fa-users text-info me-2"></i>User Accounts &amp; Role Management</h5>
+                    <small class="text-muted">User Manager — Add users, assign roles, and oversee accounts</small>
+                </div>
+                <button class="btn btn-info text-white btn-sm" onclick="openUserModal()"><i class="fas fa-user-plus me-1"></i>Add User</button>
+            </div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
-                        <tr><th>Full Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Role</th></tr>
+                        <tr><th>Full Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Role</th><th>Actions</th></tr>
                     </thead>
                     <tbody id="usersTableBody"></tbody>
                 </table>
             </div>
         </div>
+
+        <!-- 5. All Bookings Tab -->
+        <div id="tab-bookings" class="panel-card d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <h5 class="fw-bold mb-0"><i class="fas fa-ticket-alt text-warning me-2"></i>Customer Reservations &amp; Transactions</h5>
+                    <small class="text-muted">Monitor booking confirmations, pending reservations, and cancellations</small>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr><th>Reference</th><th>Movie</th><th>Theater</th><th>Date &amp; Time</th><th>Seats</th><th>Amount</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="bookingsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
-    <!-- Add Movie Modal -->
-    <div class="modal fade" id="addMovieModal" tabindex="-1">
+    <!-- Add / Edit Movie Modal -->
+    <div class="modal fade" id="movieModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title"><i class="fas fa-plus-circle me-2"></i>Add New Movie</h5>
+                    <h5 class="modal-title" id="movieModalTitle"><i class="fas fa-plus-circle me-2"></i>Add New Movie</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <form id="addMovieForm" class="modal-body">
+                <form id="movieForm" class="modal-body">
+                    <input type="hidden" id="mId">
                     <div class="mb-2"><label class="form-label small fw-semibold">Title</label><input class="form-control" id="mTitle" required></div>
                     <div class="row g-2 mb-2">
                         <div class="col-6"><label class="form-label small fw-semibold">Genre</label>
@@ -141,15 +202,53 @@
         </div>
     </div>
 
-    <!-- Add Coupon Modal -->
-    <div class="modal fade" id="addCouponModal" tabindex="-1">
+    <!-- Add / Edit Theater Modal -->
+    <div class="modal fade" id="theaterModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="theaterModalTitle"><i class="fas fa-building me-2"></i>Add Theater Hall</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="theaterForm" class="modal-body">
+                    <input type="hidden" id="tId">
+                    <div class="mb-2"><label class="form-label small fw-semibold">Theater Name</label><input class="form-control" id="tName" placeholder="e.g. Theater 4 - 4DX" required></div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">Location / Floor</label><input class="form-control" id="tLocation" value="Main Wing - Level 2" required></div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-4"><label class="form-label small fw-semibold">VIP Rows</label><input type="number" min="1" max="5" class="form-control" id="tVipRows" value="2" required></div>
+                        <div class="col-4"><label class="form-label small fw-semibold">Sec B Rows</label><input type="number" min="1" max="6" class="form-control" id="tSecBRows" value="4" required></div>
+                        <div class="col-4"><label class="form-label small fw-semibold">Sec A Rows</label><input type="number" min="1" max="6" class="form-control" id="tSecARows" value="4" required></div>
+                    </div>
+                    <div class="alert alert-light border small mb-3"><i class="fas fa-info-circle text-primary me-1"></i>Each row generates 10 seats automatically.</div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Save Theater &amp; Generate Seats</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seat Layout Preview Modal -->
+    <div class="modal fade" id="seatPreviewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="seatPreviewTitle"><i class="fas fa-couch me-2"></i>Theater Seat Map</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center" id="seatPreviewBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add / Edit Coupon Modal -->
+    <div class="modal fade" id="couponModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header bg-success text-white">
-                    <h5 class="modal-title"><i class="fas fa-tag me-2"></i>Create Promo Coupon</h5>
+                    <h5 class="modal-title" id="couponModalTitle"><i class="fas fa-tag me-2"></i>Create Promo Coupon</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <form id="addCouponForm" class="modal-body">
+                <form id="couponForm" class="modal-body">
+                    <input type="hidden" id="cOriginalCode">
                     <div class="mb-2"><label class="form-label small fw-semibold">Coupon Code</label><input class="form-control text-uppercase" id="cCode" placeholder="e.g. MOVIE25" required></div>
                     <div class="row g-2 mb-3">
                         <div class="col-6"><label class="form-label small fw-semibold">Type</label>
@@ -157,7 +256,37 @@
                         </div>
                         <div class="col-6"><label class="form-label small fw-semibold">Value</label><input type="number" class="form-control" id="cValue" value="15" required></div>
                     </div>
-                    <button type="submit" class="btn btn-success w-100 fw-semibold">Create Coupon</button>
+                    <button type="submit" class="btn btn-success w-100 fw-semibold">Save Coupon</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add / Edit User Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="userModalTitle"><i class="fas fa-user-plus me-2"></i>Add User</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="userForm" class="modal-body">
+                    <input type="hidden" id="uId">
+                    <div class="mb-2"><label class="form-label small fw-semibold">Full Name</label><input class="form-control" id="uFullName" required></div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><label class="form-label small fw-semibold">Username</label><input class="form-control" id="uUsername" required></div>
+                        <div class="col-6"><label class="form-label small fw-semibold">Role</label>
+                            <select class="form-select" id="uRole">
+                                <option value="CUSTOMER">CUSTOMER</option>
+                                <option value="THEATER_MANAGER">THEATER_MANAGER</option>
+                                <option value="MARKETING_MANAGER">MARKETING_MANAGER</option>
+                                <option value="USER_MANAGER">USER_MANAGER</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">Email</label><input type="email" class="form-control" id="uEmail" required></div>
+                    <div class="mb-3"><label class="form-label small fw-semibold">Phone Number</label><input class="form-control" id="uPhone" value="+94 77 000 0000" required></div>
+                    <button type="submit" class="btn btn-info text-white w-100 fw-semibold">Save User</button>
                 </form>
             </div>
         </div>
@@ -167,40 +296,81 @@
     <script>
         function switchTab(tab) {
             document.querySelectorAll('#adminTabs .nav-link').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-            ['movies', 'coupons', 'users'].forEach(t => document.getElementById('tab-' + t).classList.toggle('d-none', t !== tab));
+            ['movies', 'theaters', 'coupons', 'users', 'bookings'].forEach(t => document.getElementById('tab-' + t).classList.toggle('d-none', t !== tab));
         }
 
         function renderAll() {
             const movies = window.CINEVISTA_DEMO.getMovies();
+            const theaters = window.CINEVISTA_DEMO.getTheaters();
             const coupons = window.CINEVISTA_DEMO.getCoupons();
             const users = window.CINEVISTA_DEMO.getUsers();
             const bookings = window.CINEVISTA_DEMO.getBookings();
 
-            document.getElementById('statMovies').textContent = movies.length;
-            document.getElementById('statCoupons').textContent = coupons.length;
-            document.getElementById('statBookings').textContent = bookings.length;
-            document.getElementById('statUsers').textContent = users.length;
+            const revenue = bookings.filter(b => b.status === 'CONFIRMED').reduce((sum, b) => sum + Number(b.totalPrice || 0), 0);
 
+            document.getElementById('statMovies').textContent = movies.length;
+            document.getElementById('statTheaters').textContent = theaters.length;
+            document.getElementById('statCoupons').textContent = coupons.length;
+            document.getElementById('statUsers').textContent = users.length;
+            document.getElementById('statRevenue').textContent = '$' + revenue.toFixed(2);
+
+            // Movies table
             document.getElementById('moviesTableBody').innerHTML = movies.map(m => `
                 <tr>
-                    <td class="fw-semibold">${m.title}</td>
+                    <td><img src="${m.posterUrl}" class="movie-thumb" onerror="this.src='https://via.placeholder.com/42x60'"></td>
+                    <td><div class="fw-semibold">${m.title}</div><small class="text-muted">${m.director || ''}</small></td>
                     <td><span class="badge bg-primary bg-opacity-10 text-primary">${m.genre}</span></td>
                     <td>${m.duration} min</td>
-                    <td>$${Number(m.regularPrice).toFixed(2)} / $${Number(m.vipPrice).toFixed(2)}</td>
-                    <td><button class="btn btn-outline-danger btn-sm" onclick="deleteMovie(${m.id})"><i class="fas fa-trash"></i></button></td>
+                    <td>$${Number(m.regularPrice).toFixed(2)} / <span class="text-warning fw-semibold">$${Number(m.vipPrice).toFixed(2)}</span></td>
+                    <td class="text-nowrap">
+                        <button class="btn btn-outline-primary btn-sm me-1" onclick="openMovieModal(${m.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteMovie(${m.id})"><i class="fas fa-trash"></i></button>
+                    </td>
                 </tr>
             `).join('');
 
+            // Theaters grid
+            document.getElementById('theatersGrid').innerHTML = theaters.map(t => `
+                <div class="col-md-4">
+                    <div class="border rounded-3 p-3 h-100 bg-light">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="fw-bold mb-0">${t.theaterName}</h6>
+                                <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>${t.location || 'Main Wing'}</small>
+                            </div>
+                            <span class="badge bg-primary">${t.totalSeats} Seats</span>
+                        </div>
+                        <div class="small text-secondary mb-3">
+                            VIP: <strong>${t.vipRows || 2} rows</strong> &bull; Sec B: <strong>${t.secBRows || 4} rows</strong> &bull; Sec A: <strong>${t.secARows || 4} rows</strong>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary btn-sm flex-fill" onclick="previewTheaterSeats(${t.id})"><i class="fas fa-th me-1"></i>View Seats</button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="openTheaterModal(${t.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="deleteTheater(${t.id})"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Coupons table
             document.getElementById('couponsTableBody').innerHTML = coupons.map(c => `
                 <tr>
                     <td><code class="fw-bold fs-6">${c.code}</code></td>
                     <td>${c.type === 'PERCENT' ? 'Percentage' : 'Fixed Amount'}</td>
                     <td>${c.type === 'PERCENT' ? c.value + '%' : '$' + c.value}</td>
-                    <td><span class="badge ${c.active !== false ? 'bg-success' : 'bg-secondary'}">${c.active !== false ? 'Active' : 'Disabled'}</span></td>
-                    <td><button class="btn btn-outline-danger btn-sm" onclick="deleteCoupon('${c.code}')"><i class="fas fa-trash"></i></button></td>
+                    <td>
+                        <button class="btn btn-sm ${c.active !== false ? 'btn-success' : 'btn-secondary'}" onclick="toggleCoupon('${c.code}')">
+                            ${c.active !== false ? 'Active' : 'Inactive'}
+                        </button>
+                    </td>
+                    <td class="text-nowrap">
+                        <button class="btn btn-outline-primary btn-sm me-1" onclick="openCouponModal('${c.code}')"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteCoupon('${c.code}')"><i class="fas fa-trash"></i></button>
+                    </td>
                 </tr>
             `).join('');
 
+            // Users table
             document.getElementById('usersTableBody').innerHTML = users.map(u => `
                 <tr>
                     <td class="fw-semibold">${u.fullName}</td>
@@ -208,30 +378,62 @@
                     <td>${u.email}</td>
                     <td>${u.phoneNumber}</td>
                     <td><span class="badge bg-info text-dark">${u.role}</span></td>
+                    <td class="text-nowrap">
+                        <button class="btn btn-outline-primary btn-sm me-1" onclick="openUserModal(${u.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
+                    </td>
                 </tr>
             `).join('');
+
+            // Bookings table
+            document.getElementById('bookingsTableBody').innerHTML = bookings.length ? bookings.map(b => `
+                <tr>
+                    <td><code>${b.bookingReference}</code></td>
+                    <td class="fw-semibold">${b.movieTitle}</td>
+                    <td>${b.theaterName}</td>
+                    <td>${b.bookingDate || 'Today'} ${b.showtime}</td>
+                    <td>${b.totalSeats} ${b.vipSeats ? '(' + b.vipSeats + ' VIP)' : ''}</td>
+                    <td class="fw-bold text-success">$${Number(b.totalPrice || 0).toFixed(2)}</td>
+                    <td><span class="badge ${b.status === 'CONFIRMED' ? 'bg-success' : b.status === 'PENDING' ? 'bg-warning text-dark' : 'bg-danger'}">${b.status}</span></td>
+                    <td class="text-nowrap">
+                        ${b.status === 'PENDING' ? `<button class="btn btn-success btn-sm me-1" onclick="setBookingStatus('${b.bookingReference}','CONFIRMED')" title="Confirm"><i class="fas fa-check"></i></button>` : ''}
+                        ${b.status !== 'CANCELLED' ? `<button class="btn btn-outline-danger btn-sm" onclick="setBookingStatus('${b.bookingReference}','CANCELLED')" title="Cancel"><i class="fas fa-times"></i></button>` : ''}
+                    </td>
+                </tr>
+            `).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">No bookings yet.</td></tr>';
         }
 
-        function deleteMovie(id) {
-            if (!confirm('Delete this movie?')) return;
-            const list = window.CINEVISTA_DEMO.getMovies().filter(m => m.id !== id);
-            window.CINEVISTA_DEMO.saveMovies(list);
-            renderAll();
+        // Movies CRUD
+        function openMovieModal(id) {
+            const form = document.getElementById('movieForm');
+            form.reset();
+            if (id) {
+                const m = window.CINEVISTA_DEMO.getMovies().find(x => x.id === id);
+                if (!m) return;
+                document.getElementById('movieModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Edit Movie';
+                document.getElementById('mId').value = m.id;
+                document.getElementById('mTitle').value = m.title;
+                document.getElementById('mGenre').value = m.genre;
+                document.getElementById('mDuration').value = m.duration;
+                document.getElementById('mPrice').value = m.regularPrice;
+                document.getElementById('mRating').value = m.rating;
+                document.getElementById('mDirector').value = m.director;
+                document.getElementById('mPoster').value = m.posterUrl;
+                document.getElementById('mDesc').value = m.description;
+            } else {
+                document.getElementById('movieModalTitle').innerHTML = '<i class="fas fa-plus-circle me-2"></i>Add New Movie';
+                document.getElementById('mId').value = '';
+            }
+            new bootstrap.Modal(document.getElementById('movieModal')).show();
         }
 
-        function deleteCoupon(code) {
-            if (!confirm('Delete coupon ' + code + '?')) return;
-            const list = window.CINEVISTA_DEMO.getCoupons().filter(c => c.code !== code);
-            window.CINEVISTA_DEMO.saveCoupons(list);
-            renderAll();
-        }
-
-        document.getElementById('addMovieForm').addEventListener('submit', function(e) {
+        document.getElementById('movieForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const movies = window.CINEVISTA_DEMO.getMovies();
+            const editId = document.getElementById('mId').value;
             const price = parseFloat(document.getElementById('mPrice').value) || 12.0;
-            movies.unshift({
-                id: Date.now(),
+            const payload = {
+                id: editId ? Number(editId) : Date.now(),
                 title: document.getElementById('mTitle').value.trim(),
                 genre: document.getElementById('mGenre').value,
                 duration: parseInt(document.getElementById('mDuration').value) || 130,
@@ -246,31 +448,205 @@
                 description: document.getElementById('mDesc').value.trim(),
                 showTimes: '10:00,13:30,17:00,20:30',
                 showTimesList: ['10:00', '13:30', '17:00', '20:30'],
-            });
+            };
+            if (editId) {
+                const idx = movies.findIndex(m => m.id === Number(editId));
+                if (idx > -1) movies[idx] = { ...movies[idx], ...payload };
+            } else {
+                movies.unshift(payload);
+            }
             window.CINEVISTA_DEMO.saveMovies(movies);
-            bootstrap.Modal.getInstance(document.getElementById('addMovieModal')).hide();
-            this.reset();
+            bootstrap.Modal.getInstance(document.getElementById('movieModal')).hide();
             renderAll();
         });
 
-        document.getElementById('addCouponForm').addEventListener('submit', function(e) {
+        function deleteMovie(id) {
+            if (!confirm('Delete this movie?')) return;
+            window.CINEVISTA_DEMO.saveMovies(window.CINEVISTA_DEMO.getMovies().filter(m => m.id !== id));
+            renderAll();
+        }
+
+        // Theaters CRUD & Seat Map Preview
+        function openTheaterModal(id) {
+            const form = document.getElementById('theaterForm');
+            form.reset();
+            if (id) {
+                const t = window.CINEVISTA_DEMO.getTheaters().find(x => x.id === id);
+                if (!t) return;
+                document.getElementById('theaterModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Edit Theater &amp; Seats';
+                document.getElementById('tId').value = t.id;
+                document.getElementById('tName').value = t.theaterName;
+                document.getElementById('tLocation').value = t.location || 'Main Wing';
+                document.getElementById('tVipRows').value = t.vipRows || 2;
+                document.getElementById('tSecBRows').value = t.secBRows || 4;
+                document.getElementById('tSecARows').value = t.secARows || 4;
+            } else {
+                document.getElementById('theaterModalTitle').innerHTML = '<i class="fas fa-building me-2"></i>Add Theater Hall';
+                document.getElementById('tId').value = '';
+            }
+            new bootstrap.Modal(document.getElementById('theaterModal')).show();
+        }
+
+        document.getElementById('theaterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const list = window.CINEVISTA_DEMO.getTheaters();
+            const editId = document.getElementById('tId').value;
+            const vipRows = parseInt(document.getElementById('tVipRows').value) || 2;
+            const secBRows = parseInt(document.getElementById('tSecBRows').value) || 4;
+            const secARows = parseInt(document.getElementById('tSecARows').value) || 4;
+            const payload = {
+                id: editId ? Number(editId) : (list.reduce((m, t) => Math.max(m, t.id), 0) + 1),
+                theaterName: document.getElementById('tName').value.trim(),
+                location: document.getElementById('tLocation').value.trim(),
+                vipRows, secBRows, secARows,
+                totalSeats: (vipRows + secBRows + secARows) * 10,
+            };
+            if (editId) {
+                const idx = list.findIndex(t => t.id === Number(editId));
+                if (idx > -1) list[idx] = payload;
+            } else {
+                list.push(payload);
+            }
+            window.CINEVISTA_DEMO.saveTheaters(list);
+            bootstrap.Modal.getInstance(document.getElementById('theaterModal')).hide();
+            renderAll();
+        });
+
+        function deleteTheater(id) {
+            if (!confirm('Delete this theater hall?')) return;
+            window.CINEVISTA_DEMO.saveTheaters(window.CINEVISTA_DEMO.getTheaters().filter(t => t.id !== id));
+            renderAll();
+        }
+
+        function previewTheaterSeats(theaterId) {
+            const theater = window.CINEVISTA_DEMO.getTheaters().find(t => t.id === theaterId);
+            const seats = window.CINEVISTA_DEMO.generateSeatsForTheater(theaterId, 'preview_' + theaterId);
+            document.getElementById('seatPreviewTitle').innerHTML = `<i class="fas fa-couch me-2"></i>${theater.theaterName} (${seats.length} Seats)`;
+            const renderSec = (label, list, cls) => {
+                const rows = {};
+                list.forEach(s => { (rows[s.rowNumber] = rows[s.rowNumber] || []).push(s); });
+                return `<div class="mb-3"><div class="fw-bold small text-uppercase text-muted mb-1">${label}</div>` +
+                    Object.keys(rows).map(r => `<div>${rows[r].map(s => `<span class="mini-seat ${s.seatStatus === 'OCCUPIED' ? 'occupied' : cls}">${s.columnNumber}</span>`).join('')}</div>`).join('') +
+                    '</div>';
+            };
+            document.getElementById('seatPreviewBody').innerHTML =
+                renderSec('VIP Section', seats.filter(s => s.seatSection === 'VIP'), 'vip') +
+                `<div class="row"><div class="col-md-6">${renderSec('Section B (Left)', seats.filter(s => s.seatSection === 'SECTION_B'), 'regular')}</div>` +
+                `<div class="col-md-6">${renderSec('Section A (Right)', seats.filter(s => s.seatSection === 'SECTION_A'), 'regular')}</div></div>` +
+                `<div class="mt-2 py-2 bg-primary bg-opacity-10 text-primary fw-bold rounded-pill">SCREEN</div>`;
+            new bootstrap.Modal(document.getElementById('seatPreviewModal')).show();
+        }
+
+        // Coupons CRUD
+        function openCouponModal(code) {
+            const form = document.getElementById('couponForm');
+            form.reset();
+            if (code) {
+                const c = window.CINEVISTA_DEMO.getCoupons().find(x => x.code === code);
+                if (!c) return;
+                document.getElementById('couponModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Edit Coupon';
+                document.getElementById('cOriginalCode').value = c.code;
+                document.getElementById('cCode').value = c.code;
+                document.getElementById('cType').value = c.type;
+                document.getElementById('cValue').value = c.value;
+            } else {
+                document.getElementById('couponModalTitle').innerHTML = '<i class="fas fa-tag me-2"></i>Create Promo Coupon';
+                document.getElementById('cOriginalCode').value = '';
+            }
+            new bootstrap.Modal(document.getElementById('couponModal')).show();
+        }
+
+        document.getElementById('couponForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const coupons = window.CINEVISTA_DEMO.getCoupons();
+            const orig = document.getElementById('cOriginalCode').value;
             const code = document.getElementById('cCode').value.trim().toUpperCase();
             const type = document.getElementById('cType').value;
             const value = parseFloat(document.getElementById('cValue').value) || 10;
-            coupons.unshift({
-                code,
-                type,
-                value,
-                label: type === 'PERCENT' ? `${value}% Off` : `$${value} Off`,
-                active: true,
-            });
+            const payload = { code, type, value, label: type === 'PERCENT' ? `${value}% Off` : `$${value} Off`, active: true };
+            if (orig) {
+                const idx = coupons.findIndex(c => c.code === orig);
+                if (idx > -1) coupons[idx] = { ...coupons[idx], ...payload };
+            } else {
+                coupons.unshift(payload);
+            }
             window.CINEVISTA_DEMO.saveCoupons(coupons);
-            bootstrap.Modal.getInstance(document.getElementById('addCouponModal')).hide();
-            this.reset();
+            bootstrap.Modal.getInstance(document.getElementById('couponModal')).hide();
             renderAll();
         });
+
+        function toggleCoupon(code) {
+            const coupons = window.CINEVISTA_DEMO.getCoupons();
+            const c = coupons.find(x => x.code === code);
+            if (c) c.active = c.active === false;
+            window.CINEVISTA_DEMO.saveCoupons(coupons);
+            renderAll();
+        }
+
+        function deleteCoupon(code) {
+            if (!confirm('Delete coupon ' + code + '?')) return;
+            window.CINEVISTA_DEMO.saveCoupons(window.CINEVISTA_DEMO.getCoupons().filter(c => c.code !== code));
+            renderAll();
+        }
+
+        // Users CRUD
+        function openUserModal(id) {
+            const form = document.getElementById('userForm');
+            form.reset();
+            if (id) {
+                const u = window.CINEVISTA_DEMO.getUsers().find(x => x.id === id);
+                if (!u) return;
+                document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-edit me-2"></i>Edit User';
+                document.getElementById('uId').value = u.id;
+                document.getElementById('uFullName').value = u.fullName;
+                document.getElementById('uUsername').value = u.username;
+                document.getElementById('uEmail').value = u.email;
+                document.getElementById('uPhone').value = u.phoneNumber;
+                document.getElementById('uRole').value = u.role;
+            } else {
+                document.getElementById('userModalTitle').innerHTML = '<i class="fas fa-user-plus me-2"></i>Add User';
+                document.getElementById('uId').value = '';
+            }
+            new bootstrap.Modal(document.getElementById('userModal')).show();
+        }
+
+        document.getElementById('userForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const users = window.CINEVISTA_DEMO.getUsers();
+            const editId = document.getElementById('uId').value;
+            const payload = {
+                id: editId ? Number(editId) : Date.now(),
+                fullName: document.getElementById('uFullName').value.trim(),
+                username: document.getElementById('uUsername').value.trim(),
+                email: document.getElementById('uEmail').value.trim(),
+                phoneNumber: document.getElementById('uPhone').value.trim(),
+                role: document.getElementById('uRole').value,
+            };
+            if (editId) {
+                const idx = users.findIndex(u => u.id === Number(editId));
+                if (idx > -1) users[idx] = payload;
+            } else {
+                users.unshift(payload);
+            }
+            window.CINEVISTA_DEMO.saveUsers(users);
+            bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+            renderAll();
+        });
+
+        function deleteUser(id) {
+            if (!confirm('Delete this user account?')) return;
+            window.CINEVISTA_DEMO.saveUsers(window.CINEVISTA_DEMO.getUsers().filter(u => u.id !== id));
+            renderAll();
+        }
+
+        // Bookings status
+        function setBookingStatus(ref, status) {
+            const bookings = window.CINEVISTA_DEMO.getBookings();
+            const b = bookings.find(x => x.bookingReference === ref);
+            if (b) b.status = status;
+            window.CINEVISTA_DEMO.saveBookings(bookings);
+            renderAll();
+        }
 
         function logout() {
             sessionStorage.clear();
@@ -278,8 +654,12 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            const user = sessionStorage.getItem('username') || localStorage.getItem('username') || 'Admin';
+            const roleMap = { laym: 'Theater Manager', finm: 'Marketing Manager', usem: 'User Manager' };
+            document.getElementById('adminUserLabel').textContent = roleMap[user] ? `${roleMap[user]} (${user})` : user;
+
             const tab = new URLSearchParams(window.location.search).get('tab');
-            if (tab && ['movies', 'coupons', 'users'].includes(tab)) switchTab(tab);
+            if (tab && ['movies', 'theaters', 'coupons', 'users', 'bookings'].includes(tab)) switchTab(tab);
             renderAll();
         });
     </script>

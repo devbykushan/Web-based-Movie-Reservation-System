@@ -5,6 +5,7 @@
     USER: 'cinevista_demo_user',
     USERS: 'cinevista_demo_users',
     MOVIES: 'cinevista_demo_movies',
+    THEATERS: 'cinevista_demo_theaters',
     COUPONS: 'cinevista_demo_coupons',
     BOOKINGS: 'cinevista_demo_bookings',
     OCCUPIED: 'cinevista_demo_occupied_seats',
@@ -245,11 +246,24 @@
     localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(list));
   }
 
-  const THEATERS = [
-    { id: 1, theaterName: 'Theater 1 - IMAX 3D', totalSeats: 100 },
-    { id: 2, theaterName: 'Theater 2 - Dolby Atmos', totalSeats: 100 },
-    { id: 3, theaterName: 'Theater 3 - VIP Lounge', totalSeats: 100 },
+  const DEFAULT_THEATERS = [
+    { id: 1, theaterName: 'Theater 1 - IMAX 3D', location: 'Main Wing - Level 2', vipRows: 2, secBRows: 4, secARows: 4, totalSeats: 100 },
+    { id: 2, theaterName: 'Theater 2 - Dolby Atmos', location: 'Main Wing - Level 3', vipRows: 2, secBRows: 4, secARows: 4, totalSeats: 100 },
+    { id: 3, theaterName: 'Theater 3 - VIP Lounge', location: 'Executive Suite', vipRows: 3, secBRows: 3, secARows: 3, totalSeats: 90 },
   ];
+
+  function getTheaters() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.THEATERS));
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch (_) {}
+    localStorage.setItem(STORAGE_KEYS.THEATERS, JSON.stringify(DEFAULT_THEATERS));
+    return DEFAULT_THEATERS;
+  }
+
+  function saveTheaters(list) {
+    localStorage.setItem(STORAGE_KEYS.THEATERS, JSON.stringify(list));
+  }
 
   function getDefaultUser() {
     return {
@@ -322,11 +336,15 @@
   function generateSeatsForTheater(theaterId, showKey) {
     const occupiedMap = getOccupiedMap();
     const bookedIds = new Set(occupiedMap[showKey] || []);
+    const theater = getTheaters().find((t) => t.id === Number(theaterId)) || DEFAULT_THEATERS[0];
+    const vipRows = Number(theater.vipRows || 2);
+    const secBRows = Number(theater.secBRows || 4);
+    const secARows = Number(theater.secARows || 4);
     const seats = [];
     const baseOffset = theaterId * 1000;
 
-    // VIP: 2 rows x 10 cols
-    for (let r = 1; r <= 2; r++) {
+    // VIP rows x 10 cols
+    for (let r = 1; r <= vipRows; r++) {
       for (let c = 1; c <= 10; c++) {
         const id = baseOffset + r * 10 + c;
         const preOccupied = (r === 1 && (c === 5 || c === 6));
@@ -341,8 +359,8 @@
       }
     }
 
-    // SECTION_B: 4 rows x 10 cols
-    for (let r = 1; r <= 4; r++) {
+    // SECTION_B rows x 10 cols
+    for (let r = 1; r <= secBRows; r++) {
       for (let c = 1; c <= 10; c++) {
         const id = baseOffset + 200 + r * 10 + c;
         const preOccupied = (r === 2 && (c === 3 || c === 4));
@@ -357,8 +375,8 @@
       }
     }
 
-    // SECTION_A: 4 rows x 10 cols
-    for (let r = 1; r <= 4; r++) {
+    // SECTION_A rows x 10 cols
+    for (let r = 1; r <= secARows; r++) {
       for (let c = 1; c <= 10; c++) {
         const id = baseOffset + 400 + r * 10 + c;
         const preOccupied = (r === 3 && (c === 7 || c === 8));
@@ -406,7 +424,9 @@
     getMovies,
     saveMovies,
     getMovieById: (id) => getMovies().find((m) => m.id === Number(id)) || getMovies()[0],
-    getTheaters: () => THEATERS,
+    getTheaters,
+    saveTheaters,
+    generateSeatsForTheater,
     getCoupons,
     saveCoupons,
     getUsers,
@@ -496,7 +516,7 @@
 
     // 7. Get theaters
     if (path === '/client/movies/api/theaters' && method === 'GET') {
-      return jsonResponse(THEATERS);
+      return jsonResponse(getTheaters());
     }
 
     // 8. Get seats for theater
@@ -514,8 +534,9 @@
     if (path === '/client/movies/api/bookings' && method === 'POST') {
       const body = JSON.parse(init.body || '{}');
       const movies = getMovies();
+      const theaters = getTheaters();
       const movie = movies.find((m) => m.id === Number(body.movieId)) || movies[0];
-      const theater = THEATERS.find((t) => t.id === Number(body.theaterId)) || THEATERS[0];
+      const theater = theaters.find((t) => t.id === Number(body.theaterId)) || theaters[0];
       const seatIds = Array.isArray(body.seatIds) ? body.seatIds : [];
       const baseOffset = theater.id * 1000;
 

@@ -4,6 +4,36 @@
   command = "npm run build"
 
 [[redirects]]
+  from = "/login"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin/portal.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/portal"
+  to = "/admin/portal.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/theater-manager"
+  to = "/admin/portal.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/marketing-manager"
+  to = "/admin/portal.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/user-manager"
+  to = "/admin/portal.html"
+  status = 200
+
+[[redirects]]
   from = "/client/movies"
   to = "/client/movies.html"
   status = 200
@@ -36,9 +66,4 @@
 [[redirects]]
   from = "/client/dashboard"
   to = "/client/movies.html"
-  status = 200
-
-[[redirects]]
-  from = "/admin/portal"
-  to = "/admin/portal.html"
   status = 200
